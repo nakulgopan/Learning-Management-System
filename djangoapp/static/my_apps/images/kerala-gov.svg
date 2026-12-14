@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Government of Kerala">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f6b45"/>
+      <stop offset="100%" stop-color="#0d3d28"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="url(#g)" stroke="#c9a227" stroke-width="4"/>
+  <circle cx="60" cy="60" r="48" fill="none" stroke="#e8d48b" stroke-width="1.5" opacity="0.85"/>
+  <path d="M60 22c-2 10-8 16-16 20 8 2 14 8 16 18 2-10 8-16 16-18-8-4-14-10-16-20z" fill="#f5e6a6"/>
+  <path d="M38 78c8-10 16-14 22-14s14 4 22 14c-8 4-15 7-22 7s-14-3-22-7z" fill="#f5e6a6" opacity="0.95"/>
+  <text x="60" y="98" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#f5e6a6" font-weight="700">KERALA</text>
+</svg>

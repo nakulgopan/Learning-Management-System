@@ -1,0 +1,119 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/faculty-portal.css' %}?v=5">
+
+<section class="fp">
+  <div class="fp-wrap">
+    <header class="fp-hero">
+      <div class="fp-hero-left">
+        <img src="{% if profile_picture %}{{ profile_picture }}{% else %}{% static 'my_apps/images/geckadoor.jpg' %}{% endif %}" alt="Profile">
+        <div>
+          <p class="eyebrow">Faculty portal</p>
+          <h1>Profile correction</h1>
+          <p>Changes apply only after HoD → Principal → Admin approval.</p>
+        </div>
+      </div>
+    </header>
+
+    <ul class="fp-steps">
+      <li class="is-active">1. Staff submit</li>
+      <li>2. HoD approve</li>
+      <li>3. Principal approve</li>
+      <li>4. Admin final approve</li>
+    </ul>
+
+    <div class="fp-panel">
+      <div class="fp-panel-head"><h2>Current profile</h2></div>
+      <div class="fp-panel-body">
+        <p style="margin:0;color:#5a6b62;">
+          Title: <strong>{{ faculty.title }}</strong> ·
+          Qualification: <strong>{{ faculty.qualification }}</strong> ·
+          Experience: <strong>{{ faculty.experience|default:"—" }}</strong> ·
+          Phone: <strong>{{ faculty.f_phone }}</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="fp-panel">
+      <div class="fp-panel-head"><h2>Request changes</h2></div>
+      <div class="fp-panel-body">
+        {% if messages %}
+          {% for message in messages %}
+            <p style="color:#0f7a52;font-weight:650;">{{ message }}</p>
+          {% endfor %}
+        {% endif %}
+        <form method="POST" enctype="multipart/form-data" class="fp-form">
+          {% csrf_token %}
+          <div>
+            <label for="{{ form.proposed_title.id_for_label }}">New title (Mr / Ms / Dr)</label>
+            {{ form.proposed_title }}
+          </div>
+          <div>
+            <label for="{{ form.proposed_qualification.id_for_label }}">New qualification</label>
+            {{ form.proposed_qualification }}
+          </div>
+          <div>
+            <label for="{{ form.proposed_experience.id_for_label }}">New experience</label>
+            {{ form.proposed_experience }}
+          </div>
+          <div>
+            <label for="{{ form.proposed_phone.id_for_label }}">New phone</label>
+            {{ form.proposed_phone }}
+          </div>
+          <div class="full">
+            <label for="{{ form.proposed_photo.id_for_label }}">New photo</label>
+            {{ form.proposed_photo }}
+          </div>
+          <div class="full">
+            <label for="{{ form.reason.id_for_label }}">Reason for correction</label>
+            {{ form.reason }}
+          </div>
+          <div class="full">
+            <button type="submit" class="fp-btn">Submit for HoD approval</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="fp-panel">
+      <div class="fp-panel-head"><h2>Your requests</h2></div>
+      <div class="fp-table-wrap">
+        {% if my_requests %}
+          <table class="fp-table">
+            <thead>
+              <tr>
+                <th>Submitted</th>
+                <th>Qualification</th>
+                <th>Experience</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in my_requests %}
+                <tr>
+                  <td>{{ req.created_at }}</td>
+                  <td>{{ req.proposed_qualification|default:"—" }}</td>
+                  <td>{{ req.proposed_experience|default:"—" }}</td>
+                  <td>
+                    {% if req.status == 'approved' %}
+                      <span class="fp-badge ok">{{ req.get_status_display }}</span>
+                    {% elif req.status == 'rejected' %}
+                      <span class="fp-badge danger">{{ req.get_status_display }}</span>
+                    {% else %}
+                      <span class="fp-badge warn">{{ req.get_status_display }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="fp-empty">No correction requests yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

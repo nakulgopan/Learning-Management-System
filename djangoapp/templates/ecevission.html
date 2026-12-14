@@ -2,81 +2,31 @@
 {% load static %}
 
 {% block content %}
-<head>
-    <link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-    
-</head>
+<link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}?v=4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
-<div class="container-fluid ">
-    <div class="row">
-        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block  sidebar" style="height: 750px; background:rgb(224,224,224);  cursor:pointer;">
-            <div class="position-sticky pt-3">
-                <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/ecevission/" >
-                            <i class="bi bi-tv"></i> Vision Mission
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/ecehod/">
-                            <i class="bi bi-person-fill"></i> HOD's Desk
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link"  href="/ecefaculty/">
-                            <i class="bi bi-people-fill"></i> Faculty/Staff
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/ecefacilities/">
-                            <i class="bi bi-activity"></i>Facilities
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/ecepublications/">
-                            <i class="bi bi-journal-text"></i>  Publications
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/eceplacement/">
-                            <i class="bi bi-ui-checks-grid"></i> Placement
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/eceevents/">
-                            <i class="bi bi-check2-square"></i> Events
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/ececlubs/">
-                            <i class="bi bi-calendar"></i> Department Committees/Clubs
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link " href="/electronics/" >
-                            <i class="bi bi-arrow-left"></i> Back
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </nav>
-         <main class="col-md-9 ms-sm-auto col-lg-10 px-md-3" style="background:rgb(255, 255, 255);">
-            <!-- Content Box Container -->
-            <div class="content-box" style="height:800px;justify-items: center; background: rgb(255, 255, 255); color: black;">
-               <center> <h2>Vision and Mission</h2></center>
-               <strong><p>Vision<br></strong>
-                To be a Centre of Excellence in Electronic and Communication Engineering by imparting quality education and research that nourishes the students to be leaders and innovators to serve for the betterment of society
-                <br>
-                <strong>Mission<br></strong>
-                M1. To equip the students with advanced knowledge in Electronic and Communication Engineering, versatility and an inquisitive attitude, which in tum helps them to explore innovative solu tions for the betterment of society.
-                <br>
-                M2. To provide undergraduate research experiences to address the challenges in Electronic and Communication Engineering and disseminate this knowledge at national and international venues.
-                <br>
-                M3. To have a constant updating in emerging technologies in the field of Electronic and Communication Engineering through industry institute interaction .</p>
+<section class="dept" style="--dept-hero-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_1x27kf1x27kf1x27.jpg' %}')">
+  <header class="dept-hero">
+    <div class="dept-hero-inner">
+      <span class="dept-kicker">Department · CODE KDR</span>
+      <h1>Electronics &amp; Communication Engineering</h1>
+    </div>
+  </header>
 
-                <script src="{% static 'my_apps/js/department.js' %}"></script>
-               </div>
-            </main>
+  {% include 'includes/dept_nav.html' with dept='ece' active='vision' %}
 
+  <div class="dept-body">
+    <article class="dept-panel">
+      <div class="dept-panel-head"><h2>Vision &amp; Mission</h2></div>
+      <div class="dept-panel-body">
+        <p><strong>Vision:</strong> To be a leading centre for electronics and communication education with innovation and industry relevance.</p>
+        <ul class="dept-list">
+          <li>Offer strong foundational and advanced ECE learning.</li>
+          <li>Promote hands-on lab work, embedded systems, and communication projects.</li>
+          <li>Develop ethical, skilled professionals for the electronics industry.</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
 {% endblock %}

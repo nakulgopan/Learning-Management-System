@@ -1,0 +1,105 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'my_apps/css/faculty-login.css' %}?v=2">
+
+<section
+  class="fl-screen"
+  style="--fl-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_n0mgpan0mgpan0mg.jpg' %}')"
+>
+  <aside class="fl-visual">
+    <div class="fl-visual-inner">
+      <span class="fl-badge">Employment Portal · CODE KDR</span>
+      <h2>Apply. Grow. Join us.</h2>
+      <p>
+        Sign in to browse openings and submit applications at
+        General Intelligent Engineering College, Kaadoor.
+      </p>
+      <div class="fl-meta">
+        <span>Job openings</span>
+        <span>Online apply</span>
+        <span>Track status</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="fl-form-pane">
+    <div class="fl-form-shell">
+      <div class="fl-form-head">
+        <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="GEC KDR logo">
+        <div>
+          <p class="eyebrow">GEC Kaadoor</p>
+          <h1>Applicant sign in</h1>
+        </div>
+      </div>
+
+      <form method="POST" class="fl-form">
+        {% csrf_token %}
+
+        <div class="fl-field">
+          <label for="employ-username">Username</label>
+          <div class="control">
+            <input
+              id="employ-username"
+              type="text"
+              name="username"
+              placeholder="Enter your username"
+              required
+              autocomplete="username"
+            >
+            <i class="bx bxs-user" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <div class="fl-field">
+          <label for="employ-password">Password</label>
+          <div class="control">
+            <input
+              id="employ-password"
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password"
+            >
+            <i class="bx bx-lock-alt" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="fl-alert" id="flash">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <div class="fl-row">
+          <label>
+            <input type="checkbox" name="remember">
+            Keep me signed in
+          </label>
+          <a href="#">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="fl-submit">Continue to jobs</button>
+
+        <p class="fl-foot">
+          New applicant? <a href="{% url 'employregister' %}">Create an account</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  setTimeout(function () {
+    var flash = document.getElementById('flash');
+    if (flash) {
+      flash.style.transition = 'opacity 0.4s ease';
+      flash.style.opacity = '0';
+      setTimeout(function () { flash.remove(); }, 400);
+    }
+  }, 3500);
+</script>
+{% endblock %}

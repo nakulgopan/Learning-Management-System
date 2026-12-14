@@ -1,0 +1,9 @@
+{% comment %}Expects: active (governing|pta|staff|committee){% endcomment %}
+<div class="dept-nav-wrap">
+  <nav class="dept-nav" aria-label="Administration sections">
+    <a class="{% if active == 'governing' %}active{% endif %}" href="{% url 'governingbody' %}"><i class="bi bi-bank"></i> Governing Body</a>
+    <a class="{% if active == 'pta' %}active{% endif %}" href="{% url 'pta' %}"><i class="bi bi-people"></i> PTA</a>
+    <a class="{% if active == 'staff' %}active{% endif %}" href="{% url 'adminstaff' %}"><i class="bi bi-person-workspace"></i> Administrative Staff</a>
+    <a class="{% if active == 'committee' %}active{% endif %}" href="{% url 'collegecommittee' %}"><i class="bi bi-diagram-3"></i> College Committees</a>
+  </nav>
+</div>

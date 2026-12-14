@@ -1,0 +1,82 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/faculty-portal.css' %}?v=5">
+
+<section class="fp">
+  <div class="fp-wrap">
+    <header class="fp-hero">
+      <div class="fp-hero-left">
+        <img src="{% if profile_picture %}{{ profile_picture }}{% else %}{% static 'my_apps/images/geckadoor.jpg' %}{% endif %}" alt="Profile">
+        <div>
+          <p class="eyebrow">Faculty portal</p>
+          <h1>Profile approvals</h1>
+          <p>
+            {% if can_approve %}
+              Reviewing as {{ approver_role }}.
+            {% else %}
+              Only HoD / Principal can approve at this stage.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <ul class="fp-steps">
+      <li {% if stage == 'pending_hod' %}class="is-active"{% endif %}>HoD</li>
+      <li {% if stage == 'pending_principal' %}class="is-active"{% endif %}>Principal</li>
+      <li>Admin</li>
+    </ul>
+
+    {% if not can_approve %}
+      <div class="fp-panel"><p class="fp-empty">Your account has no HoD/Principal responsibility, so there is nothing to approve here.</p></div>
+    {% else %}
+      <div class="fp-panel">
+        <div class="fp-panel-head"><h2>Pending for {{ approver_role }}</h2></div>
+        <div class="fp-table-wrap">
+          {% if pending %}
+            <table class="fp-table">
+              <thead>
+                <tr>
+                  <th>Faculty</th>
+                  <th>Branch</th>
+                  <th>Proposed</th>
+                  <th>Reason</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for req in pending %}
+                  <tr>
+                    <td>{{ req.faculty.f_fname }} {{ req.faculty.f_lname }}</td>
+                    <td>{{ req.faculty.f_branch }}</td>
+                    <td>
+                      {{ req.proposed_title|default:"" }}
+                      {{ req.proposed_qualification|default:"" }}
+                      {% if req.proposed_experience %}/ {{ req.proposed_experience }}{% endif %}
+                      {% if req.proposed_photo %}<div><a href="{{ req.proposed_photo.url }}" target="_blank">View photo</a></div>{% endif %}
+                    </td>
+                    <td>{{ req.reason|default:"—" }}</td>
+                    <td>
+                      <form method="POST" style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                        {% csrf_token %}
+                        <input type="hidden" name="request_id" value="{{ req.id }}">
+                        <input type="text" name="note" placeholder="Note" style="min-width:120px;border:1px solid #d5e0d9;border-radius:8px;padding:0.35rem 0.55rem;">
+                        <button class="fp-btn" name="decision" value="approve" type="submit">Approve</button>
+                        <button class="fp-btn" style="background:#c0392b;" name="decision" value="reject" type="submit">Reject</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="fp-empty">No pending requests for {{ approver_role }}.</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

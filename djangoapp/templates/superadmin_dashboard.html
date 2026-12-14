@@ -1,0 +1,77 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="admin-page admin-shell">
+  <aside class="admin-side">
+    <div class="brand">
+      <strong>Superadmin</strong>
+      <span>{{ superadmin_username }}</span>
+    </div>
+    <a class="active" href="{% url 'superadmin_dashboard' %}"><i class="bi bi-shield-lock"></i> Control Panel</a>
+    <a href="{% url 'admin_students' %}"><i class="bi bi-people"></i> Students</a>
+    <a href="{% url 'admin_faculty' %}"><i class="bi bi-person-badge"></i> Faculty</a>
+    <a href="{% url 'admin_notices' %}"><i class="bi bi-megaphone"></i> Notices</a>
+    <a href="{% url 'admin_manage_superadmin' %}"><i class="bi bi-key"></i> Manage Superadmin</a>
+    <a href="{% url 'admin_dashboard' %}"><i class="bi bi-arrow-left"></i> Back to Admin</a>
+    <a href="{% url 'superadmin_logout' %}"><i class="bi bi-box-arrow-right"></i> Exit Superadmin</a>
+  </aside>
+
+  <section class="admin-main">
+    <h1>Superadmin Control Panel</h1>
+    <p class="lead">Full system overview and elevated access</p>
+
+    <div class="admin-stats">
+      <div class="admin-stat"><div class="label">Students</div><div class="value">{{ student_count }}</div></div>
+      <div class="admin-stat"><div class="label">Faculty</div><div class="value">{{ faculty_count }}</div></div>
+      <div class="admin-stat"><div class="label">Notices</div><div class="value">{{ notice_count }}</div></div>
+      <div class="admin-stat"><div class="label">Gallery</div><div class="value">{{ gallery_count }}</div></div>
+      <div class="admin-stat"><div class="label">Applications</div><div class="value">{{ application_count }}</div></div>
+    </div>
+
+    <div class="admin-panel">
+      <h2>Students snapshot</h2>
+      {% if students %}
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Branch</th><th>Username</th></tr></thead>
+          <tbody>
+            {% for s in students %}
+              <tr>
+                <td>{{ s.s_fname }} {{ s.s_lname }}</td>
+                <td>{{ s.s_branch }}</td>
+                <td>{{ s.username }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="admin-empty">No students yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="admin-panel">
+      <h2>Faculty snapshot</h2>
+      {% if faculty_list %}
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Branch</th><th>Role</th><th></th></tr></thead>
+          <tbody>
+            {% for f in faculty_list %}
+              <tr>
+                <td>{{ f.f_fname }} {{ f.f_lname }}</td>
+                <td>{{ f.f_branch }}</td>
+                <td>{{ f.role }}</td>
+                <td><a class="admin-btn" href="{% url 'admin_edit_faculty' f.pk %}">Edit</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="admin-empty">No faculty yet.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

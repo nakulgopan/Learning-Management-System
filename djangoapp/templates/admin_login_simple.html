@@ -1,0 +1,39 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/faculty-portal.css' %}?v=6">
+<section class="fp">
+  <div class="fp-wrap" style="max-width:420px;">
+    <header class="fp-hero">
+      <div class="fp-hero-left">
+        <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="GEC">
+        <div>
+          <p class="eyebrow">College admin</p>
+          <h1>Sign in</h1>
+          <p>Approve faculty profile corrections.</p>
+        </div>
+      </div>
+    </header>
+    <div class="fp-panel">
+      <div class="fp-panel-body">
+        {% if messages %}{% for message in messages %}<p style="color:#c0392b;">{{ message }}</p>{% endfor %}{% endif %}
+        <form method="POST" class="fp-form" style="grid-template-columns:1fr;">
+          {% csrf_token %}
+          <div>
+            <label>Username</label>
+            <input type="text" name="username" required>
+          </div>
+          <div>
+            <label>Password</label>
+            <input type="password" name="password" required>
+          </div>
+          <div>
+            <button class="fp-btn" type="submit">Continue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

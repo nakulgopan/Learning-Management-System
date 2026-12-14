@@ -1,102 +1,43 @@
 {% extends 'index.html' %}
 {% load static %}
 
-
 {% block content %}
-<head>
-    <link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-</head>
-<nav class="navbar navbar-expand-sm bg-primary navbar-dark" id="Department">
-   Computer Science and Engineering
-</nav>
+<link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}?v=4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
-<!-- Sidebar and Content -->
-<div class="container-fluid">
-    <div class="row">
-        <!-- Sidebar -->
-        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar" style="cursor:pointer;background:rgb(224,224,224); ">
-            <div class="position-sticky pt-3">
-                <ul class="nav flex-column">
-                   <li class="nav-item">
-                        <a class="nav-link" href="/csevission/" >
-                            <i class="bi bi-tv"></i> Vision Mission
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/csehod/">
-                            <i class="bi bi-person-fill"></i> HOD's Desk
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link"  href="/csefaculty/">
-                            <i class="bi bi-people-fill"></i> Faculty/Staff
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/csefacilities/">
-                            <i class="bi bi-activity"></i>Facilities
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/csepublications/">
-                            <i class="bi bi-journal-text"></i>  Publications
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/cseplacement/">
-                            <i class="bi bi-ui-checks-grid"></i> Placement
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/cseEvents/">
-                            <i class="bi bi-check2-square"></i> Events
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/cseclubs/">
-                            <i class="bi bi-calendar"></i> Department Committees/Clubs
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link " href="/computerscience/" >
-                            <i class="bi bi-arrow-left"></i> Back
-                        </a>
-                    </li>
-                </ul>
+<section class="dept" style="--dept-hero-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_26pgy826pgy826pg.jpg' %}')">
+  <header class="dept-hero">
+    <div class="dept-hero-inner">
+      <span class="dept-kicker">Department · CODE KDR</span>
+      <h1>Computer Science &amp; Engineering</h1>
+    </div>
+  </header>
+
+  {% include 'includes/dept_nav.html' with dept='cse' active='faculty' %}
+
+  <div class="dept-body">
+    <article class="dept-panel">
+      <div class="dept-panel-head"><h2>Faculty / Staff</h2><p>Computer Science &amp; Engineering</p></div>
+      <div class="dept-panel-body">
+        <div class="dept-staff">
+          {% for file in staff %}
+          <div class="dept-staff-card">
+            {% if file.images %}
+              <img src="{{ file.images.url }}" alt="{{ file.Name }}">
+            {% else %}
+              <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="Faculty">
+            {% endif %}
+            <div class="meta">
+              <h3>{{ file.Name }}</h3>
+              <p>{{ file.Position }}{% if file.Qualification %} · {{ file.Qualification }}{% endif %}</p>
             </div>
-        </nav>
-
-        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-3" style="background:rgb(255, 255, 255);">
-            <!-- Content Box Container -->
-            <div class="content-box" style="justify-items: center; background:white; color: black;">
-                <div class="container mt-3">
-                    <div class="row">
-                        {% for file in staff %}
-                        <div class="col-md-3">
-                            <div class="card mb-3" style="height: 27rem;">
-                                {% if file.images %}
-                                    <img src="{{ file.images.url }}" class="card-img-top" alt="Image" style="object-fit: cover; height: 17rem;">
-                                {% endif %}
-                                <div class="card-body">
-                                    <h5 class="card-title">{{ file.Name }}</h5>
-                                    {% if file.Position %}
-                                        <p class="card-text">{{ file.Position }}</p>
-                                    {% endif %}
-                                    {% if file.Qualification %}
-                                        <p class="card-text">{{ file.Qualification }}</p>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-        </main>
-        
-        <script src="{% static 'my_apps/js/department.js' %}"></script>
-        
-
+          </div>
+          {% empty %}
+          <div class="dept-empty" style="grid-column:1/-1;">No faculty profiles added yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
 {% endblock %}
-<!-- Navbar -->

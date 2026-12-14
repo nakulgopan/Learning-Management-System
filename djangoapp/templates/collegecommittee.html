@@ -1,0 +1,56 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}?v=5">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<section class="dept" style="--dept-hero-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_n0mgpan0mgpan0mg.jpg' %}')">
+  <header class="dept-hero">
+    <div class="dept-hero-inner">
+      <span class="dept-kicker">Administration · CODE KDR</span>
+      <h1>College Committees</h1>
+      <p>Statutory and academic bodies that guide campus life.</p>
+    </div>
+  </header>
+
+  {% include 'includes/admin_section_nav.html' with active='committee' %}
+
+  <div class="dept-body">
+    <article class="dept-panel">
+      <div class="dept-panel-head">
+        <h2>Active committees</h2>
+        <p>Governance, quality, and student welfare</p>
+      </div>
+      <div class="dept-panel-body">
+        <div class="dept-grid">
+          <div class="dept-card">
+            <h3>IQAC</h3>
+            <p>Internal Quality Assurance Cell — academic standards and continuous improvement.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Anti-Ragging</h3>
+            <p>Prevention, awareness, and redressal for a safe campus environment.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Grievance Redressal</h3>
+            <p>Transparent handling of student and staff concerns.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Placement Cell</h3>
+            <p>Training, industry connect, and campus recruitment support.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Disciplinary Committee</h3>
+            <p>Code of conduct and campus discipline oversight.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Women’s Cell</h3>
+            <p>Support, sensitization, and equal opportunity initiatives.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

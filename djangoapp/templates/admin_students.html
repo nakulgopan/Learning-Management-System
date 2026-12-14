@@ -1,0 +1,55 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="admin-page admin-shell">
+  {% include 'includes/admin_side.html' with admin_username=admin_username active='students' %}
+
+  <section class="admin-main">
+    <h1>Students</h1>
+    <p class="lead">Registered student accounts</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="admin-success">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="admin-panel">
+      {% if students %}
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Branch</th>
+              <th>Semester</th>
+              <th>Username</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+              <tr>
+                <td>{{ s.s_fname }} {{ s.s_lname }}</td>
+                <td>{{ s.semail }}</td>
+                <td>{{ s.s_branch }}</td>
+                <td>{{ s.Semester }}</td>
+                <td>{{ s.username }}</td>
+                <td>
+                  <a class="admin-btn admin-btn-danger" href="{% url 'admin_delete_student' s.pk %}" onclick="return confirm('Delete this student?');">Delete</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="admin-empty">No students found.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
