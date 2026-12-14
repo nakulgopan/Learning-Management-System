@@ -1,15 +1,59 @@
+import secrets
+import string
 from copy import error
+from django.conf import settings
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.template import loader
-from django.shortcuts import redirect, render
-from djangoapp.models import  Folder, Notice, application_form, cefacaulty, course, csefacaulty, ecefaculty, faculty_login,student_login,gallery,File,courseselected, studentsubjects
-from djangoapp.forms import Attendanceform, FacultyForm, StudentForm,Liveform, applicationform, selectedform, subject_form, tutorapproval_form
-# from django.contrib.auth import authenticate,login
+from djangoapp.models import (
+    FacultyProfileCorrection,
+    Folder,
+    JobApplication,
+    Notice,
+    SuperAdminConfig,
+    application_form,
+    asfaculty,
+    cefacaulty,
+    course,
+    csefacaulty,
+    ecefaculty,
+    eeefaculty,
+    employ_login,
+    faculty_login,
+    student_login,
+    gallery,
+    File,
+    courseselected,
+    mefaculty,
+    studentsubjects,
+)
+
+DEPT_FACULTY_MODELS = {
+    'CSE': ('Computer Science & Engineering', csefacaulty),
+    'CE': ('Civil Engineering', cefacaulty),
+    'EC': ('Electronics & Communication', ecefaculty),
+    'EEE': ('Electrical & Electronics', eeefaculty),
+    'ME': ('Mechanical Engineering', mefaculty),
+    'AS': ('Applied Science', asfaculty),
+}
+from djangoapp.forms import (
+    Attendanceform,
+    EmployForm,
+    FacultyForm,
+    FacultyProfileCorrectionForm,
+    StudentForm,
+    Liveform,
+    applicationform,
+    selectedform,
+    subject_form,
+    tutorapproval_form,
+)
 from django.contrib import messages
-# Create your views here.
 
 #student_registration
 def student(request):
+    if request.session.get('username'):
+        return redirect('studentdashboard')
     if request.method =="POST":
         form=StudentForm(request.POST,request.FILES)
         if form.is_valid():
@@ -17,7 +61,7 @@ def student(request):
             try:
                 form.save()
                 print('Save')
-                return redirect('/stulogin/')
+                return redirect('studentlogin')
             except:
                 pass
     else:
@@ -27,6 +71,8 @@ def student(request):
 
 #faculty_registration
 def Faculty(request):
+    if request.session.get('f_username'):
+        return redirect('facultydashboard')
     if request.method =="POST":
         form = FacultyForm(request.POST,request.FILES)
         if form.is_valid():
@@ -36,7 +82,7 @@ def Faculty(request):
                 print(vars(faculty))
                 print("done")
                 messages.success(request, 'Account was created for ')
-                return redirect('/fac_login/')
+                return redirect('faclogin')
                 
             except:
                 pass
@@ -46,6 +92,8 @@ def Faculty(request):
 
 #student_loginpage
 def studentlogin(request):
+        if request.session.get('username'):
+            return redirect('studentdashboard')
         if request.method == "POST":
             username = request.POST.get('username')
             password = request.POST.get('password')
@@ -57,13 +105,15 @@ def studentlogin(request):
             if user :
                request.session['s_fname'] = user.s_fname
                request.session['username'] = username
-               return redirect('/studentdashboard')
+               return redirect('studentdashboard')
             else:
                 messages.error(request, 'Username or password is incorrect')
         return render(request, 'stulogin.html')
 
 #faculty_loginpage   
 def faclogin(request):
+        if request.session.get('f_username'):
+            return redirect('facultydashboard')
         if request.method == "POST":
             username = request.POST.get('username')
             password = request.POST.get('password')
@@ -74,12 +124,11 @@ def faclogin(request):
             print(user)
             if user:
                request.session['f_username'] = username
-               request.session['f_fname']=user.f_fname
-               print(user.f_fname)
-               print(user) 
-               return redirect('/facultydashboard')
+               request.session['f_fname'] = user.f_fname
+               request.session['f_special'] = getattr(user, 'special_responsibility', 'None') or 'None'
+               request.session['f_branch'] = user.f_branch
+               return redirect('facultydashboard')
             else:
-                # Add error handling here. Consider providing a message to the user.
                 messages.error(request,"Invalid Username or Password.....!")
         
         return render(request, 'faclogin.html')
@@ -87,16 +136,96 @@ def faclogin(request):
 
 #main_page
 def index(request):
+    if request.session.get('f_username'):
+        return redirect('facultydashboard')
+    if request.session.get('username'):
+        return redirect('studentdashboard')
     return render(request, 'index.html')
 
 #campus
 def campus(request):
     return render(request,"campus.html")
 
-#notices        
+#notices / employment openings (public view; apply needs login)
 def notices(request):
-    jobs=Notice.objects.all()
-    return render(request, 'notices.html', {'jobs': jobs})
+    jobs = Notice.objects.all()
+    e_username = request.session.get('e_username')
+    applied_ids = set()
+    if e_username:
+        applicant = employ_login.objects.filter(e_username=e_username).first()
+        if applicant:
+            applied_ids = set(
+                JobApplication.objects.filter(applicant=applicant).values_list('notice_id', flat=True)
+            )
+    return render(request, 'notices.html', {
+        'jobs': jobs,
+        'applied_ids': applied_ids,
+        'e_logged_in': bool(e_username),
+        'e_fname': request.session.get('e_fname', 'Applicant'),
+    })
+
+
+# employment registration
+def employ_register(request):
+    if request.session.get('e_username'):
+        return redirect('notices')
+    if request.method == 'POST':
+        form = EmployForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Account created. Sign in to apply for jobs.')
+            return redirect('employlogin')
+        messages.error(request, 'Please fix the errors below.')
+    else:
+        form = EmployForm()
+    return render(request, 'employlog.html', {'form': form})
+
+
+# employment login
+def employ_login_view(request):
+    if request.session.get('e_username'):
+        return redirect('notices')
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = employ_login.objects.filter(
+            e_username=username, e_password=password
+        ).first()
+        if user:
+            request.session['e_username'] = username
+            request.session['e_fname'] = user.e_fname
+            return redirect('notices')
+        messages.error(request, 'Username or password is incorrect')
+    return render(request, 'employlogin.html')
+
+
+def employ_logout(request):
+    for key in ('e_username', 'e_fname'):
+        request.session.pop(key, None)
+    messages.success(request, 'Signed out of Employment Portal.')
+    return redirect('employlogin')
+
+
+def employ_apply(request, pk):
+    if not request.session.get('e_username'):
+        return redirect('employlogin')
+    applicant = employ_login.objects.filter(
+        e_username=request.session.get('e_username')
+    ).first()
+    notice = get_object_or_404(Notice, pk=pk)
+    if not getattr(notice, 'is_employment', False):
+        messages.error(request, 'This notice is not open for online applications.')
+        return redirect('notices')
+    if not applicant:
+        messages.error(request, 'Applicant account not found.')
+        return redirect('employlogin')
+    exists = JobApplication.objects.filter(applicant=applicant, notice=notice).first()
+    if exists:
+        messages.info(request, 'You already applied for this opening.')
+    else:
+        JobApplication.objects.create(applicant=applicant, notice=notice)
+        messages.success(request, f'Application submitted for “{notice.title}”.')
+    return redirect('notices')
 #courses
 def courses(request):
     return render(request,"courses.html")
@@ -125,6 +254,14 @@ def governingbody(request):
 #PTA
 def pta(request):
     return render(request,"pta.html")
+
+# Administrative Staff (public)
+def adminstaff(request):
+    return render(request, 'adminstaff.html')
+
+# College Committees (public)
+def collegecommittee(request):
+    return render(request, 'collegecommittee.html')
 
 #principaldesk
 def principaldesk(request):
@@ -176,9 +313,9 @@ def studentdashboard(request):
         return redirect('studentlogin')
 
 def logout(request):
-    if 'username' in request.session:
-        del request.session['username']  # Remove session key safely
-    return redirect('/stulogin')  
+    for key in ('username', 's_fname'):
+        request.session.pop(key, None)
+    return redirect('studentlogin')  
 
 
 #dashboard_faculty
@@ -201,8 +338,9 @@ def facultydashboard(request):
        return redirect('faclogin')
    
 def logout_faculty(request):
-    if 'f_username' in request.session:
-        del request.session['f_username']  # Remove session key safely
+    for key in ('f_username', 'f_fname', 'f_special', 'f_branch'):
+        if key in request.session:
+            del request.session[key]
     return redirect('/fac_login')
    
 #department
@@ -218,11 +356,41 @@ def ece(request):
 def eee(request):
    return render(request, 'eee.html')
 
+def eeevission(request):
+    return render(request, 'eeevission.html')
+
+def eeehod(request):
+    return render(request, 'eeehod.html')
+
+def eeefaculty_page(request):
+    return render(request, 'eeefaculty.html', {
+        'staff': eeefaculty.objects.all(),
+    })
+
+def eeefacilities(request):
+    return render(request, 'eeefacilities.html')
+
+def eeepublications(request):
+    return render(request, 'eeepublications.html')
+
+def eeeplacement(request):
+    return render(request, 'eeeplacement.html')
+
+def eeeevents(request):
+    return render(request, 'eeeevents.html')
+
+def eeeclubs(request):
+    return render(request, 'eeeclubs.html')
+
 def Me_engineering(request):
-   return render(request, 'mechanical.html')
+   return render(request, 'mechanical.html', {
+       'staff': mefaculty.objects.all(),
+   })
 
 def applied(request):
-    return render(request,'appliedscience.html')
+    return render(request,'appliedscience.html', {
+        'staff': asfaculty.objects.all(),
+    })
 
 def csehod(request):
     return render(request,'csehod.html')
@@ -690,3 +858,497 @@ def attendance_faculty(request):
     }
 
     return render(request, "attendancebyfaculty.html", context)
+
+
+def _get_logged_faculty(request):
+    username = request.session.get('f_username')
+    if not username:
+        return None
+    try:
+        return faculty_login.objects.get(f_username=username)
+    except faculty_login.DoesNotExist:
+        return None
+
+
+def _apply_faculty_correction(item):
+    fac = item.faculty
+    if item.proposed_title and item.proposed_title != 'Select':
+        fac.title = item.proposed_title
+    if item.proposed_qualification and item.proposed_qualification != 'Select':
+        fac.qualification = item.proposed_qualification
+    if (item.proposed_experience or '').strip():
+        fac.experience = item.proposed_experience.strip()
+    if (item.proposed_phone or '').strip():
+        fac.f_phone = item.proposed_phone.strip()
+    if item.proposed_photo:
+        fac.images = item.proposed_photo
+    fac.save()
+
+
+def faculty_profile_correction(request):
+    user = _get_logged_faculty(request)
+    if not user:
+        return redirect('faclogin')
+
+    if request.method == 'POST':
+        form = FacultyProfileCorrectionForm(request.POST, request.FILES)
+        if form.is_valid():
+            item = form.save(commit=False)
+            item.faculty = user
+            item.status = 'pending_hod'
+            item.save()
+            messages.success(request, 'Correction submitted. Waiting for HoD approval.')
+            return redirect('faculty_profile_correction')
+        messages.error(request, form.non_field_errors().as_text() or 'Please check the form.')
+    else:
+        form = FacultyProfileCorrectionForm(initial={
+            'proposed_title': user.title,
+            'proposed_qualification': user.qualification,
+            'proposed_experience': user.experience,
+            'proposed_phone': user.f_phone,
+        })
+
+    return render(request, 'faculty_profile_correction.html', {
+        'form': form,
+        'my_requests': FacultyProfileCorrection.objects.filter(faculty=user),
+        'current_user': user.f_fname,
+        'profile_picture': user.images.url if user.images else None,
+        'faculty': user,
+    })
+
+
+def faculty_correction_approvals(request):
+    user = _get_logged_faculty(request)
+    if not user:
+        return redirect('faclogin')
+
+    special = user.special_responsibility
+    can_approve = special in ('HoD', 'Principal')
+    stage = 'pending_hod' if special == 'HoD' else ('pending_principal' if special == 'Principal' else '')
+    pending = FacultyProfileCorrection.objects.none()
+    if special == 'HoD':
+        pending = FacultyProfileCorrection.objects.filter(status='pending_hod', faculty__f_branch=user.f_branch)
+    elif special == 'Principal':
+        pending = FacultyProfileCorrection.objects.filter(status='pending_principal')
+
+    if request.method == 'POST' and can_approve:
+        pk = request.POST.get('request_id')
+        decision = request.POST.get('decision')
+        note = (request.POST.get('note') or '').strip()
+        item = FacultyProfileCorrection.objects.filter(pk=pk).first()
+        if item:
+            if special == 'HoD' and item.status == 'pending_hod':
+                item.hod_note = note
+                item.status = 'pending_principal' if decision == 'approve' else 'rejected'
+                item.save()
+                messages.success(request, 'Request updated.')
+            elif special == 'Principal' and item.status == 'pending_principal':
+                item.principal_note = note
+                item.status = 'pending_admin' if decision == 'approve' else 'rejected'
+                item.save()
+                messages.success(request, 'Request updated.')
+        return redirect('faculty_correction_approvals')
+
+    return render(request, 'faculty_correction_approvals.html', {
+        'pending': pending,
+        'can_approve': can_approve,
+        'approver_role': special,
+        'stage': stage,
+        'current_user': user.f_fname,
+        'profile_picture': user.images.url if user.images else None,
+    })
+
+
+def _admin_required(request):
+    return request.session.get('is_college_admin') is True
+
+
+def admin_login(request):
+    if _admin_required(request):
+        return redirect('admin_dashboard')
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        if (
+            username == getattr(settings, 'COLLEGE_ADMIN_USERNAME', 'admin')
+            and password == getattr(settings, 'COLLEGE_ADMIN_PASSWORD', 'admin123')
+        ):
+            request.session['is_college_admin'] = True
+            request.session['admin_username'] = username
+            return redirect('admin_dashboard')
+        messages.error(request, 'Invalid admin username or password.')
+    return render(request, 'admin_login.html')
+
+
+def admin_logout_college(request):
+    for key in (
+        'is_college_admin',
+        'admin_username',
+        'is_superadmin',
+        'superadmin_secret_ok',
+        'superadmin_username',
+        'new_super_secret',
+    ):
+        request.session.pop(key, None)
+    return redirect('admin_login')
+
+
+def admin_dashboard(request):
+    if not _admin_required(request):
+        return redirect('admin_login')
+    context = {
+        'admin_username': request.session.get('admin_username', 'Admin'),
+        'student_count': student_login.objects.count(),
+        'faculty_count': faculty_login.objects.count(),
+        'notice_count': Notice.objects.count(),
+        'gallery_count': gallery.objects.count(),
+        'course_count': course.objects.count(),
+        'recent_students': student_login.objects.all()[:5],
+        'recent_faculty': faculty_login.objects.all()[:5],
+    }
+    return render(request, 'admin_dashboard.html', context)
+
+
+def admin_students(request):
+    if not _admin_required(request):
+        return redirect('admin_login')
+    return render(request, 'admin_students.html', {
+        'students': student_login.objects.all(),
+        'admin_username': request.session.get('admin_username', 'Admin'),
+    })
+
+
+def admin_faculty(request):
+    if not _admin_required(request):
+        return redirect('admin_login')
+    return render(request, 'admin_faculty.html', {
+        'faculty_list': faculty_login.objects.all(),
+        'admin_username': request.session.get('admin_username', 'Admin'),
+    })
+
+
+def admin_dept_faculty(request):
+    """Add/list faculty profiles shown on department public pages."""
+    if not _admin_required(request):
+        return redirect('admin_login')
+
+    selected = request.GET.get('dept', 'CSE').upper()
+    if selected not in DEPT_FACULTY_MODELS:
+        selected = 'CSE'
+
+    if request.method == 'POST':
+        action = request.POST.get('action', 'add')
+        dept = (request.POST.get('dept') or selected).upper()
+        if dept not in DEPT_FACULTY_MODELS:
+            messages.error(request, 'Invalid department.')
+            return redirect('admin_dept_faculty')
+
+        model = DEPT_FACULTY_MODELS[dept][1]
+
+        if action == 'delete':
+            pk = request.POST.get('staff_id')
+            model.objects.filter(pk=pk).delete()
+            messages.success(request, 'Department faculty removed.')
+            return redirect(f'/admin/dept-faculty/?dept={dept}')
+
+        faculty_pk = (request.POST.get('faculty_id') or '').strip()
+        name = (request.POST.get('Name') or '').strip()
+        position = (request.POST.get('Position') or '').strip()
+        qualification = (request.POST.get('Qualification') or '').strip()
+        photo = request.FILES.get('images')
+
+        source = None
+        if faculty_pk:
+            source = faculty_login.objects.filter(pk=faculty_pk).first()
+            if source:
+                title = (getattr(source, 'title', '') or '').strip()
+                if title and title != 'Select':
+                    name = f'{title} {source.f_fname} {source.f_lname}'.strip()
+                else:
+                    name = f'{source.f_fname} {source.f_lname}'.strip()
+                if not position:
+                    position = source.role if source.role != 'Select' else ''
+                if not qualification:
+                    qualification = (
+                        source.qualification
+                        if getattr(source, 'qualification', 'Select') != 'Select'
+                        else ''
+                    )
+                if not photo and source.images:
+                    photo = source.images
+
+        if not name or not position:
+            messages.error(request, 'Select a faculty name and ensure position is filled.')
+        else:
+            entry = model(
+                Name=name,
+                Position=position,
+                Qualification=qualification or '',
+            )
+            uploaded = request.FILES.get('images')
+            if uploaded:
+                entry.images = uploaded
+            elif source and source.images:
+                try:
+                    from django.core.files.base import ContentFile
+                    source.images.open('rb')
+                    entry.images.save(
+                        source.images.name.split('/')[-1],
+                        ContentFile(source.images.read()),
+                        save=False,
+                    )
+                except Exception:
+                    pass
+            entry.save()
+            messages.success(
+                request,
+                f'Added to {DEPT_FACULTY_MODELS[dept][0]} faculty page.',
+            )
+        return redirect(f'/admin/dept-faculty/?dept={dept}')
+
+    label, model = DEPT_FACULTY_MODELS[selected]
+    branch_map = {
+        'CSE': 'CSE',
+        'CE': 'CE',
+        'EC': 'EC',
+        'EEE': 'EEE',
+        'ME': 'ME',
+    }
+    portal_faculty = faculty_login.objects.all().order_by('f_fname', 'f_lname')
+    # Filter by matching branch when department maps to a branch code
+    if selected in branch_map:
+        filtered = portal_faculty.filter(f_branch=branch_map[selected])
+        # Fall back to all faculty if none registered in that branch yet
+        portal_faculty = filtered if filtered.exists() else portal_faculty
+
+    return render(request, 'admin_dept_faculty.html', {
+        'admin_username': request.session.get('admin_username', 'Admin'),
+        'departments': DEPT_FACULTY_MODELS,
+        'selected_dept': selected,
+        'selected_label': label,
+        'staff_list': model.objects.all(),
+        'portal_faculty': portal_faculty,
+    })
+
+
+def admin_notices(request):
+    if not _admin_required(request):
+        return redirect('admin_login')
+    if request.method == 'POST':
+        title = request.POST.get('title', '').strip()
+        apply_link = request.POST.get('apply_link', '').strip() or None
+        pdf = request.FILES.get('pdf_file')
+        is_employment = request.POST.get('is_employment') == 'on'
+        if title:
+            Notice.objects.create(
+                title=title,
+                apply_link=apply_link,
+                pdf_file=pdf,
+                is_employment=is_employment,
+            )
+            messages.success(
+                request,
+                'Employment opening published.' if is_employment else 'Notice published.',
+            )
+            return redirect('admin_notices')
+        messages.error(request, 'Title is required.')
+    return render(request, 'admin_notices.html', {
+        'notices': Notice.objects.all(),
+        'admin_username': request.session.get('admin_username', 'Admin'),
+    })
+
+
+def admin_delete_student(request, pk):
+    if not _admin_required(request):
+        return redirect('admin_login')
+    student_login.objects.filter(pk=pk).delete()
+    messages.success(request, 'Student removed.')
+    return redirect('admin_students')
+
+
+def admin_delete_faculty(request, pk):
+    if not _admin_required(request):
+        return redirect('admin_login')
+    faculty_login.objects.filter(pk=pk).delete()
+    messages.success(request, 'Faculty removed.')
+    return redirect('admin_faculty')
+
+
+def admin_edit_faculty(request, pk):
+    if not _admin_required(request):
+        return redirect('admin_login')
+    faculty = get_object_or_404(faculty_login, pk=pk)
+    if request.method == 'POST':
+        form = FacultyForm(request.POST, request.FILES, instance=faculty)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Faculty profile updated.')
+            return redirect('admin_faculty')
+        messages.error(request, 'Please fix the errors below.')
+    else:
+        form = FacultyForm(instance=faculty)
+    return render(request, 'admin_edit_faculty.html', {
+        'form': form,
+        'faculty': faculty,
+        'admin_username': request.session.get('admin_username', 'Admin'),
+    })
+
+
+def admin_delete_notice(request, pk):
+    if not _admin_required(request):
+        return redirect('admin_login')
+    Notice.objects.filter(pk=pk).delete()
+    messages.success(request, 'Notice removed.')
+    return redirect('admin_notices')
+
+
+def _get_superadmin_config():
+    return SuperAdminConfig.get_solo()
+
+
+def _generate_secret_key(length=20):
+    alphabet = string.ascii_uppercase + string.digits
+    return 'GEC-' + ''.join(secrets.choice(alphabet) for _ in range(length))
+
+
+def superadmin_secret(request):
+    """Step 1: ask for secret key before showing superadmin login."""
+    if not _admin_required(request):
+        return redirect('admin_login')
+    if request.session.get('is_superadmin'):
+        return redirect('superadmin_dashboard')
+    if request.method == 'POST':
+        secret = request.POST.get('secret_key', '').strip()
+        config = _get_superadmin_config()
+        if secret == config.secret_key:
+            request.session['superadmin_secret_ok'] = True
+            return redirect('superadmin_login')
+        messages.error(request, 'Invalid secret key.')
+    return render(request, 'superadmin_secret.html', {
+        'admin_username': request.session.get('admin_username', 'Admin'),
+    })
+
+
+def superadmin_login(request):
+    """Step 2: login credentials after secret key is verified."""
+    if not _admin_required(request):
+        return redirect('admin_login')
+    if not request.session.get('superadmin_secret_ok'):
+        return redirect('superadmin_secret')
+    if request.session.get('is_superadmin'):
+        return redirect('superadmin_dashboard')
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        config = _get_superadmin_config()
+        if username == config.username and password == config.password:
+            request.session['is_superadmin'] = True
+            request.session['superadmin_username'] = username
+            return redirect('superadmin_dashboard')
+        messages.error(request, 'Invalid superadmin username or password.')
+    return render(request, 'superadmin_login.html', {
+        'admin_username': request.session.get('admin_username', 'Admin'),
+    })
+
+
+def superadmin_dashboard(request):
+    if not _admin_required(request):
+        return redirect('admin_login')
+    if not request.session.get('is_superadmin'):
+        if request.session.get('superadmin_secret_ok'):
+            return redirect('superadmin_login')
+        return redirect('superadmin_secret')
+    context = {
+        'admin_username': request.session.get('admin_username', 'Admin'),
+        'superadmin_username': request.session.get('superadmin_username', 'Superadmin'),
+        'student_count': student_login.objects.count(),
+        'faculty_count': faculty_login.objects.count(),
+        'notice_count': Notice.objects.count(),
+        'gallery_count': gallery.objects.count(),
+        'application_count': application_form.objects.count(),
+        'students': student_login.objects.all()[:20],
+        'faculty_list': faculty_login.objects.all()[:20],
+    }
+    return render(request, 'superadmin_dashboard.html', context)
+
+
+def superadmin_logout(request):
+    request.session.pop('is_superadmin', None)
+    request.session.pop('superadmin_secret_ok', None)
+    request.session.pop('superadmin_username', None)
+    return redirect('admin_dashboard')
+
+
+def admin_manage_superadmin(request):
+    """Admin page to change superadmin credentials and generate a new secret key."""
+    if not _admin_required(request):
+        return redirect('admin_login')
+    config = _get_superadmin_config()
+    new_secret = request.session.pop('new_super_secret', None)
+    if request.method == 'POST':
+        action = request.POST.get('action', '')
+        if action == 'update_credentials':
+            username = request.POST.get('username', '').strip()
+            password = request.POST.get('password', '').strip()
+            confirm = request.POST.get('confirm_password', '').strip()
+            if not username or not password:
+                messages.error(request, 'Username and password are required.')
+            elif password != confirm:
+                messages.error(request, 'Password and confirm password do not match.')
+            else:
+                config.username = username
+                config.password = password
+                config.save()
+                request.session.pop('is_superadmin', None)
+                request.session.pop('superadmin_secret_ok', None)
+                request.session.pop('superadmin_username', None)
+                messages.success(request, 'Superadmin credentials updated. They must log in again.')
+            return redirect('admin_manage_superadmin')
+        if action == 'generate_secret':
+            generated = _generate_secret_key()
+            config.secret_key = generated
+            config.save()
+            request.session.pop('is_superadmin', None)
+            request.session.pop('superadmin_secret_ok', None)
+            request.session.pop('superadmin_username', None)
+            request.session['new_super_secret'] = generated
+            messages.success(request, 'New secret key generated. Copy it now — it will not be shown again.')
+            return redirect('admin_manage_superadmin')
+    masked = (
+        config.secret_key[:4] + '••••••••' + config.secret_key[-4:]
+        if len(config.secret_key) > 8 else '••••••••'
+    )
+    return render(request, 'admin_manage_superadmin.html', {
+        'admin_username': request.session.get('admin_username', 'Admin'),
+        'config': config,
+        'new_secret': new_secret,
+        'masked_secret': masked,
+    })
+
+
+def admin_profile_corrections(request):
+    if not _admin_required(request):
+        return redirect('admin_login')
+
+    pending = FacultyProfileCorrection.objects.filter(status='pending_admin')
+    if request.method == 'POST':
+        pk = request.POST.get('request_id')
+        decision = request.POST.get('decision')
+        note = (request.POST.get('note') or '').strip()
+        item = FacultyProfileCorrection.objects.filter(pk=pk, status='pending_admin').first()
+        if item:
+            item.admin_note = note
+            if decision == 'approve':
+                _apply_faculty_correction(item)
+                item.status = 'approved'
+                messages.success(request, 'Correction approved and applied.')
+            else:
+                item.status = 'rejected'
+                messages.success(request, 'Correction rejected.')
+            item.save()
+        return redirect('admin_profile_corrections')
+
+    return render(request, 'admin_profile_corrections.html', {
+        'pending': pending,
+        'admin_username': request.session.get('admin_username', 'Admin'),
+    })

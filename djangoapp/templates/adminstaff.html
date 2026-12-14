@@ -1,0 +1,56 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}?v=5">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<section class="dept" style="--dept-hero-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_n0mgpan0mgpan0mg.jpg' %}')">
+  <header class="dept-hero">
+    <div class="dept-hero-inner">
+      <span class="dept-kicker">Administration · CODE KDR</span>
+      <h1>Administrative Staff</h1>
+      <p>Office, accounts, and campus support services.</p>
+    </div>
+  </header>
+
+  {% include 'includes/admin_section_nav.html' with active='staff' %}
+
+  <div class="dept-body">
+    <article class="dept-panel">
+      <div class="dept-panel-head">
+        <h2>Office &amp; support</h2>
+        <p>Key administrative roles at GEC Kaadoor</p>
+      </div>
+      <div class="dept-panel-body">
+        <div class="dept-grid">
+          <div class="dept-card">
+            <h3>Principal’s Office</h3>
+            <p>Institutional coordination, academic calendar, and official correspondence.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Accounts</h3>
+            <p>Fee collection, scholarships, and financial documentation for students and staff.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Exam Cell</h3>
+            <p>University examinations, seating, and result-related support.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Library</h3>
+            <p>Circulation desk, digital resources, and study space management.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Lab &amp; Workshop</h3>
+            <p>Technical assistants supporting practical sessions across departments.</p>
+          </div>
+          <div class="dept-card">
+            <h3>Campus Services</h3>
+            <p>Hostel, transport, and general maintenance coordination.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

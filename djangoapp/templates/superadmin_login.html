@@ -1,0 +1,35 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="admin-page admin-shell">
+  {% include 'includes/admin_side.html' with admin_username=admin_username active='superadmin' %}
+
+  <section class="admin-main">
+    <h1>Superadmin Login</h1>
+    <p class="lead">Secret key verified. Enter your credentials.</p>
+
+    <div class="admin-login-card" style="margin:0;box-shadow:0 8px 22px rgba(21,32,43,0.08);">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="admin-alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST">
+        {% csrf_token %}
+        <label for="username">Username</label>
+        <input id="username" type="text" name="username" required autocomplete="username" placeholder="Superadmin username">
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Password">
+
+        <button type="submit">Log In as Superadmin</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

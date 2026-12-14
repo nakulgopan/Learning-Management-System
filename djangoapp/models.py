@@ -29,6 +29,67 @@ period = (('1','1'),
           ('5','5'),
           ('6','6'))
 
+employment_type = (
+    ('Select', 'Select'),
+    ('Permanent', 'Permanent'),
+    ('Temporary', 'Temporary'),
+    ('Contract', 'Contract'),
+    ('Guest', 'Guest / Visiting'),
+    ('Adhoc', 'Adhoc'),
+)
+
+faculty_role = (
+    ('Select', 'Select'),
+    ('Assistant Professor', 'Assistant Professor'),
+    ('Associate Professor', 'Associate Professor'),
+    ('Professor', 'Professor'),
+    ('Lecturer', 'Lecturer'),
+    ('Guest Faculty', 'Guest Faculty'),
+    ('Lab Instructor', 'Lab Instructor'),
+)
+
+special_responsibility_choices = (
+    ('None', 'None'),
+    ('Tutor', 'Tutor'),
+    ('HoD', 'HoD'),
+    ('Principal', 'Principal'),
+    ('Vice Principal', 'Vice Principal'),
+    ('Dean', 'Dean'),
+    ('IQAC Coordinator', 'IQAC Coordinator'),
+    ('Placement Officer', 'Placement Officer'),
+    ('Exam Cell', 'Exam Cell'),
+)
+
+faculty_title_choices = (
+    ('Select', 'Select'),
+    ('Mr', 'Mr'),
+    ('Ms', 'Ms'),
+    ('Mrs', 'Mrs'),
+    ('Dr', 'Dr'),
+    ('Prof', 'Prof'),
+)
+
+qualification_choices = (
+    ('Select', 'Select'),
+    ('B.Tech', 'B.Tech'),
+    ('B.E', 'B.E'),
+    ('M.Tech', 'M.Tech'),
+    ('M.E', 'M.E'),
+    ('M.Sc', 'M.Sc'),
+    ('MCA', 'MCA'),
+    ('MBA', 'MBA'),
+    ('Ph.D', 'Ph.D'),
+    ('Other', 'Other'),
+)
+
+correction_status = (
+    ('pending_hod', 'Pending HoD'),
+    ('pending_principal', 'Pending Principal'),
+    ('pending_admin', 'Pending Admin'),
+    ('approved', 'Approved'),
+    ('rejected', 'Rejected'),
+)
+
 class student_login(models.Model):
     s_fname=models.CharField(max_length=50)
     s_lname=models.CharField(max_length=50)
@@ -49,18 +110,27 @@ class student_login(models.Model):
         return f"{self.s_fname} {self.s_lname}-{self.s_branch}-{self.univ_no}"
         
 class faculty_login(models.Model):
+    title = models.CharField(max_length=10, choices=faculty_title_choices, default='Select')
     f_fname=models.CharField(max_length=50)
     f_lname=models.CharField(max_length=50)
     f_Dob=models.CharField(max_length=50)
     f_email=models.EmailField(max_length=254,unique='True')
     f_phone=models.CharField(max_length=50)
     images =models.FileField(upload_to='images/',null=True ,blank = True)
-    Faculty_id=models.CharField(max_length=10)
+    Faculty_id=models.CharField(max_length=20, unique=True)
     join_date=models.CharField(max_length=20)
     f_branch = models.CharField(max_length=6, choices=branch, default='Select')
+    employment = models.CharField(max_length=20, choices=employment_type, default='Select')
+    qualification = models.CharField(max_length=20, choices=qualification_choices, default='Select')
+    experience = models.CharField(max_length=30, blank=True, default='')
     f_username=models.CharField(max_length=50,unique='True')
     f_password =models.CharField(max_length=50,unique='True')
-    role =models.CharField(max_length=20)
+    role = models.CharField(max_length=40, choices=faculty_role, default='Select')
+    special_responsibility = models.CharField(
+        max_length=40,
+        choices=special_responsibility_choices,
+        default='None',
+    )
     
     class meta:
         db_table='Facultydb'
@@ -68,13 +138,104 @@ class faculty_login(models.Model):
         return f"{self.f_fname} {self.f_lname} - {self.f_branch}({self.Faculty_id})"
 
 
+class SuperAdminConfig(models.Model):
+    secret_key = models.CharField(max_length=128)
+    username = models.CharField(max_length=50)
+    password = models.CharField(max_length=50)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'superadmin_config'
+
+    @classmethod
+    def get_solo(cls):
+        from django.conf import settings
+        obj = cls.objects.first()
+        if obj:
+            return obj
+        return cls.objects.create(
+            secret_key=getattr(settings, 'SUPERADMIN_DEFAULT_SECRET', 'GEC-SUPER-2024'),
+            username=getattr(settings, 'SUPERADMIN_DEFAULT_USERNAME', 'superadmin'),
+            password=getattr(settings, 'SUPERADMIN_DEFAULT_PASSWORD', 'super@123'),
+        )
+
+
+class FacultyProfileCorrection(models.Model):
+    """Staff photo/qualification corrections: HoD → Principal → Admin."""
+    faculty = models.ForeignKey(
+        faculty_login,
+        on_delete=models.CASCADE,
+        related_name='profile_corrections',
+    )
+    proposed_title = models.CharField(max_length=10, choices=faculty_title_choices, blank=True, default='')
+    proposed_qualification = models.CharField(max_length=20, choices=qualification_choices, blank=True, default='')
+    proposed_experience = models.CharField(max_length=30, blank=True, default='')
+    proposed_phone = models.CharField(max_length=50, blank=True, default='')
+    proposed_photo = models.FileField(upload_to='images/corrections/', null=True, blank=True)
+    reason = models.TextField(blank=True, default='')
+    status = models.CharField(max_length=30, choices=correction_status, default='pending_hod')
+    hod_note = models.CharField(max_length=255, blank=True, default='')
+    principal_note = models.CharField(max_length=255, blank=True, default='')
+    admin_note = models.CharField(max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Correction · {self.faculty} · {self.status}"
+
+
 class Notice(models.Model):
     title = models.CharField(max_length=255)
     pdf_file = models.FileField(upload_to='pdfs/', null=True, blank=True)  # Store the PDF
     apply_link = models.URLField(null=True, blank=True)  # Store the apply now link
+    is_employment = models.BooleanField(default=False)  # Show Apply only for job openings
 
     class meta:
         db_table='noticetable'
+
+
+class employ_login(models.Model):
+    """Job applicant account for the Employment Portal."""
+    e_fname = models.CharField(max_length=50)
+    e_lname = models.CharField(max_length=50)
+    e_email = models.EmailField(max_length=254, unique=True)
+    e_phone = models.CharField(max_length=50)
+    qualification = models.CharField(max_length=20, choices=qualification_choices, default='Select')
+    experience = models.CharField(max_length=50, blank=True, default='')
+    resume = models.FileField(upload_to='resumes/', null=True, blank=True)
+    e_username = models.CharField(max_length=50, unique=True)
+    e_password = models.CharField(max_length=50)
+
+    class Meta:
+        db_table = 'Employdb'
+
+    def __str__(self):
+        return f"{self.e_fname} {self.e_lname} ({self.e_username})"
+
+
+class JobApplication(models.Model):
+    applicant = models.ForeignKey(
+        employ_login,
+        on_delete=models.CASCADE,
+        related_name='applications',
+    )
+    notice = models.ForeignKey(
+        Notice,
+        on_delete=models.CASCADE,
+        related_name='applications',
+    )
+    applied_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, default='submitted')
+
+    class Meta:
+        db_table = 'job_application'
+        ordering = ['-applied_at']
+
+    def __str__(self):
+        return f"{self.applicant} → {self.notice.title}"
 
 class gallery(models.Model):
     title=models.CharField(max_length=255)

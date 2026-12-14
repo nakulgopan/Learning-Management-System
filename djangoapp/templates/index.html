@@ -3,155 +3,199 @@
 <html lang="en">
 <head>
   <title>GEC-KDR</title>
-  <link rel="icon" type="image/jpeg" href="{% static 'my_apps/images/geckadoor.jpg'%}">
+  <link rel="icon" type="image/jpeg" href="{% static 'my_apps/images/geckadoor.jpg' %}">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-  {% comment %} <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> {% endcomment %}
-  {% comment %} <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script> {% endcomment %}
-
-  {% comment %} <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.4/css/boxicons.min.css"> {% endcomment %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  
-  <link rel="stylesheet" href="{% static 'my_apps/css/style.css' %}">
-  
+  <link rel="stylesheet" href="{% static 'my_apps/css/style.css' %}?v=12">
 </head>
-<body style="background: url('{% static "my_apps/images/geckadoor.jpg" %}') no-repeat; background-size: cover; display:block;">
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark gec-topnav{% if request.session.f_username or request.session.username or request.session.e_username %} is-portal{% endif %}" id="myTopnav">
+    <div class="container-fluid px-3 px-lg-4">
+      {% if request.session.f_username %}
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'facultydashboard' %}">
+          <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="GEC KDR logo" class="me-2">
+          <span class="brand-text">
+            <span class="brand-kicker">GEC Kaadoor</span>
+            <span class="brand-portal">Faculty Portal</span>
+          </span>
+        </a>
+      {% elif request.session.username %}
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'studentdashboard' %}">
+          <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="GEC KDR logo" class="me-2">
+          <span class="brand-text">
+            <span class="brand-kicker">GEC Kaadoor</span>
+            <span class="brand-portal">Student Portal</span>
+          </span>
+        </a>
+      {% elif request.session.e_username %}
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'notices' %}">
+          <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="GEC KDR logo" class="me-2">
+          <span class="brand-text">
+            <span class="brand-kicker">GEC Kaadoor</span>
+            <span class="brand-portal">Employment Portal</span>
+          </span>
+        </a>
+      {% else %}
+        <a class="navbar-brand d-flex align-items-center" href="/">
+          <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="GEC KDR logo" class="brand-college-logo">
+          <img src="{% static 'my_apps/images/kerala-gov.svg' %}" alt="Government of Kerala" class="brand-kerala-logo">
+          <span class="brand-text">
+            <span class="brand-name">General Intelligent Engineering College<br>Kaadoor</span>
+            <span class="brand-undertaking">An undertaking of the Department of Information Technology and Communication, Government of Kerala</span>
+          </span>
+        </a>
+      {% endif %}
 
-  <nav class="navbar navbar-expand-sm bg-dark navbar-dark" id="myTopnav">
-    <div class="container-fluid">
-      <a class="navbar-brand d-flex align-items-center" href="#">
-        <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="Logo" style="width:100px;" class="rounded-pill me-2">
-        <span class="text-wrap d-none d-sm-block"><i><b>General Intelligent Engineering College<br>Kaadoor</b></i></span>
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar" aria-controls="mynavbar" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
+
       <div class="collapse navbar-collapse justify-content-end" id="mynavbar">
-        <ul class="navbar-nav">
-          <li class="nav-item">
-            <a class="nav-link active" href="/" style="background:transparent;">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/campus/">Campus</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/fac_login/">Faculty Login</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/stulogin/">Student Corner</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link">CODE: KDR</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="/admin/">
-              <img src="{% static 'my_apps/images/bank-solid-24.png' %}" alt="Bank Icon" style="width: 24px; height: 24px;"> Admin
-            </a>
-          </li>
+        <ul class="navbar-nav align-items-lg-center gap-lg-1 portal-nav">
+          {% if request.session.f_username %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'facultydashboard' %}">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'liveclassfaculty' %}">Live Classes</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'facultycourse' %}">Subjects</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'attendance_faculty' %}">Attendance</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'tutorapproval' %}">Applications</a></li>
+            <li class="nav-item"><span class="nav-link nav-user">{{ request.session.f_fname|default:"Faculty" }}</span></li>
+            <li class="nav-item"><a class="nav-link nav-logout" href="{% url 'logout_faculty' %}">Logout</a></li>
+          {% elif request.session.username %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'studentdashboard' %}">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'file_list' %}">Live Classes</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'course' %}">Courses</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'application' %}">Applications</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'newsemester' %}">Semester</a></li>
+            <li class="nav-item"><span class="nav-link nav-user">{{ request.session.s_fname|default:"Student" }}</span></li>
+            <li class="nav-item"><a class="nav-link nav-logout" href="{% url 'logout' %}">Logout</a></li>
+          {% elif request.session.e_username %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'notices' %}">Job openings</a></li>
+            <li class="nav-item"><span class="nav-link nav-user">{{ request.session.e_fname|default:"Applicant" }}</span></li>
+            <li class="nav-item"><a class="nav-link nav-logout" href="{% url 'employlogout' %}">Logout</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="/campus/">Campus</a></li>
+            <li class="nav-item"><a class="nav-link" href="/fac_login/">Faculty Login</a></li>
+            <li class="nav-item"><a class="nav-link" href="/stulogin/">Student Corner</a></li>
+            <li class="nav-item"><span class="nav-link">CODE: KDR</span></li>
+            <li class="nav-item">
+              <a class="nav-link nav-admin" href="{% url 'admin_login' %}">
+                <img src="{% static 'my_apps/images/bank-solid-24.png' %}" alt=""> Admin
+              </a>
+            </li>
+          {% endif %}
         </ul>
       </div>
     </div>
   </nav>
-  
-  
-{% block content %}
-<div class="subnavigation bg-primary" >
-  <div class="menuToggle" onclick="toggleMenu()">&#9776;</div>
-  <nav id="navLinks">
-    <ul>
-      <li><a href="#">About <i class="fa fa-caret-down"></i></a>
-        <ul class="dropdown">
-          <li><a href="/ourcollege/">Our College</a></li>
-          <li><a href="/principaldesk/">Principal Desk</a></li>
-          <li><a href="/Contactus/">Contact Us</a></li>
-        </ul>
-      </li>
-      <li><a href="#">Administration</a>
-        <ul class="dropdown">
-          <li><a href="/governingbody/">Governing Body</a></li>
-          <li><a href="/pta/">PTA</a></li>
-          <li><a href="#">Administrative Staff</a></li>
-          <li><a href="#">College Committee</a></li>
-        </ul>
-      </li>
-      <li><a href="#">Academics</a>
-        <ul class="dropdown">
-          <li><a href="/courses/">Courses</a></li>
-          <li><a href="#">Admission</a></li>
-          <li><a href="/college_union/">College Union</a></li>
-          <li><a href="/ugc/">UGC</a></li>
-          <li><a href="https://ktu.edu.in/">KTU</a></li>
-          <li><a href="https://ktu.edu.in/academics/scheme">Syllabus</a></li>
-        </ul>
-      </li>
-      <li><a href="#">Department <i class="fa fa-caret-down"></i></a>
-        <ul class="dropdown">
-          <li><a href="/computerscience/">Computer Science</a></li>
-          <li><a href="/civilengineering/">Civil Engineering</a></li>
-          <li><a href="/electronics/">Electronics & Communication</a></li>
-          <li><a href="/Electrical/">Electrical & Electronics</a></li>
-          <li><a href="/mechanical/">Mechanical Engineering</a></li>
-          <li><a href="/appliedscience/">Applied Science</a></li>
-        </ul>
-      </li>
-      <li><a href="#">Facilities <i class="fa fa-caret-down"></i></a>
-        <ul class="dropdown">
-          <li><a href="#">Workshop/Lab</a></li>
-          <li><a href="#">Canteen</a></li>
-          <li><a href="#">Hostel</a></li>
-          <li><a href="#">Transportation</a></li>
-          <li><a href="#">Infrastructure</a></li>
-        </ul>
-      </li>
-      <li><a href="#">Library</a></li>
-      <li><a href="#">Placement</a></li>
-      <li><a href="/gallery/">Gallery</a></li>
-      <li><a href="/notices/">Notices</a></li>
-    </ul>
-  </nav>
-</div>
-<div>
 
-    <img src='{% static "my_apps/images/Gemini_Generated_Image_n0mgpan0mgpan0mg.jpg" %}' style='width:100%; height:750px;'>
-</div>
-
-    <div class="bg-light text-center" style="padding: 20px 0; margin: 0;">
-      <h1 style="margin: 0;">Welcome to General Intelligent Engineering College Kadoor</h1>
-      <p style="margin: 5px 0 0;">Shaping the future with knowledge, innovation, and excellence.</p>
+  <main class="gec-main">
+  {% block content %}
+    <div class="subnavigation">
+      <div class="menuToggle" onclick="toggleMenu()" aria-label="Open menu">&#9776;</div>
+      <nav id="navLinks">
+        <ul>
+          <li>
+            <a href="#">About <i class="fa fa-caret-down"></i></a>
+            <ul class="dropdown">
+              <li><a href="/ourcollege/">Our College</a></li>
+              <li><a href="/principaldesk/">Principal Desk</a></li>
+              <li><a href="/Contactus/">Contact Us</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="#">Administration <i class="fa fa-caret-down"></i></a>
+            <ul class="dropdown">
+              <li><a href="/governingbody/">Governing Body</a></li>
+              <li><a href="/pta/">PTA</a></li>
+              <li><a href="{% url 'adminstaff' %}">Administrative Staff</a></li>
+              <li><a href="{% url 'collegecommittee' %}">College Committees</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="#">Academics <i class="fa fa-caret-down"></i></a>
+            <ul class="dropdown">
+              <li><a href="/courses/">Courses</a></li>
+              <li><a href="#">Admission</a></li>
+              <li><a href="/college_union/">College Union</a></li>
+              <li><a href="/ugc/">UGC</a></li>
+              <li><a href="https://ktu.edu.in/">KTU</a></li>
+              <li><a href="https://ktu.edu.in/academics/scheme">Syllabus</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="#">Department <i class="fa fa-caret-down"></i></a>
+            <ul class="dropdown">
+              <li><a href="/computerscience/">Computer Science</a></li>
+              <li><a href="/civilengineering/">Civil Engineering</a></li>
+              <li><a href="/electronics/">Electronics &amp; Communication</a></li>
+              <li><a href="/Electrical/">Electrical &amp; Electronics</a></li>
+              <li><a href="/mechanical/">Mechanical Engineering</a></li>
+              <li><a href="/appliedscience/">Applied Science</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="#">Facilities <i class="fa fa-caret-down"></i></a>
+            <ul class="dropdown">
+              <li><a href="#">Workshop/Lab</a></li>
+              <li><a href="#">Canteen</a></li>
+              <li><a href="#">Hostel</a></li>
+              <li><a href="#">Transportation</a></li>
+              <li><a href="#">Infrastructure</a></li>
+            </ul>
+          </li>
+          <li><a href="#">Library</a></li>
+          <li><a href="#">Placement</a></li>
+          <li><a href="/gallery/">Gallery</a></li>
+          <li><a href="/notices/">Notices</a></li>
+        </ul>
+      </nav>
     </div>
-    
-    {% endblock %}
-<!-- Footer -->
-<footer class="bg-dark text-white text-center p-2" style="margin: 0; width: 100%;">
-  <p style="margin: 0;">
-    &copy; 2024 GEC-KDR | All Rights Reserved<br>
-    Contact: +91 9874563210<br>
-    Email: govermentcollegekdr.org.com
-  </p>
-</footer>
 
+    <section class="gec-hero">
+      <img
+        class="gec-hero-media"
+        src="{% static 'my_apps/images/Gemini_Generated_Image_n0mgpan0mgpan0mg.jpg' %}"
+        alt="GEC Kaadoor campus"
+      >
+      <div class="gec-hero-overlay">
+        <div class="gec-hero-inner">
+          <span class="gec-hero-kicker">GEC Kaadoor · CODE KDR</span>
+          <h1>General Intelligent Engineering College</h1>
+          <p class="gec-hero-undertaking">An undertaking of the Department of Information Technology and Communication, Government of Kerala</p>
+          <p>Shaping the future with knowledge, innovation, and excellence.</p>
+          <div class="gec-hero-actions">
+            <a class="gec-btn gec-btn-primary" href="/stulogin/">Student Corner</a>
+            <a class="gec-btn gec-btn-ghost" href="/fac_login/">Faculty Login</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<script>
-  
+    <section class="gec-welcome">
+      <h2>Welcome to GEC Kaadoor</h2>
+      <p>Explore departments, notices, campus life, and academic resources.</p>
+    </section>
+  {% endblock %}
+  </main>
+
+  <footer class="gec-footer">
+    <p>
+      &copy; 2024 GEC-KDR | All Rights Reserved<br>
+      An undertaking of the Department of Information Technology and Communication, Government of Kerala<br>
+      Contact: +91 9874563210<br>
+      Email: info@geckdr.ac.in
+    </p>
+  </footer>
+
+  <script>
     function toggleMenu() {
-      var nav = document.getElementById("navLinks");
-      nav.classList.toggle("active");
+      var nav = document.getElementById('navLinks');
+      if (nav) nav.classList.toggle('active');
     }
-    function toggleMenu() {
-      const nav = document.getElementById("navLinks");
-      nav.classList.toggle("active");
-    }
-  
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-
-
-       
-                        

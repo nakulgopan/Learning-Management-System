@@ -1,0 +1,16 @@
+{% comment %}Expects: admin_username, active (dashboard|students|faculty|dept_faculty|notices|manage_super|superadmin|corrections){% endcomment %}
+<aside class="admin-side">
+  <div class="brand">
+    <strong>GEC Admin</strong>
+    <span>{{ admin_username }}</span>
+  </div>
+  <a class="{% if active == 'dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+  <a class="{% if active == 'students' %}active{% endif %}" href="{% url 'admin_students' %}"><i class="bi bi-people"></i> Students</a>
+  <a class="{% if active == 'faculty' %}active{% endif %}" href="{% url 'admin_faculty' %}"><i class="bi bi-person-badge"></i> Faculty</a>
+  <a class="{% if active == 'dept_faculty' %}active{% endif %}" href="{% url 'admin_dept_faculty' %}"><i class="bi bi-building"></i> Dept Faculty</a>
+  <a class="{% if active == 'notices' %}active{% endif %}" href="{% url 'admin_notices' %}"><i class="bi bi-megaphone"></i> Notices &amp; Jobs</a>
+  <a class="{% if active == 'corrections' %}active{% endif %}" href="{% url 'admin_profile_corrections' %}"><i class="bi bi-person-gear"></i> Corrections</a>
+  <a class="{% if active == 'manage_super' %}active{% endif %}" href="{% url 'admin_manage_superadmin' %}"><i class="bi bi-key"></i> Manage Superadmin</a>
+  <a class="{% if active == 'superadmin' %}active{% endif %}" href="{% url 'superadmin_secret' %}"><i class="bi bi-shield-lock"></i> Superadmin</a>
+  <a href="{% url 'admin_logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</aside>

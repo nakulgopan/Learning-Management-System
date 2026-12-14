@@ -1,0 +1,103 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/auth-register.css' %}?v=2">
+
+<section
+  class="auth-reg-page"
+  style="--fr-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_n0mgpan0mgpan0mg.jpg' %}')"
+>
+  <div class="auth-reg-panel">
+    <header class="auth-reg-header">
+      <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="GEC KDR logo">
+      <div>
+        <h1>Employment Registration</h1>
+        <p>Create an applicant account to apply for jobs at GEC Kaadoor</p>
+      </div>
+    </header>
+
+    <form method="POST" enctype="multipart/form-data" class="auth-reg-form" novalidate>
+      {% csrf_token %}
+
+      <section class="auth-reg-section">
+        <h2 class="auth-reg-section-title">Personal details</h2>
+        <div class="auth-reg-grid">
+          <div class="auth-reg-field">
+            <label for="{{ form.e_fname.id_for_label }}">First name</label>
+            {{ form.e_fname }}
+          </div>
+          <div class="auth-reg-field">
+            <label for="{{ form.e_lname.id_for_label }}">Last name</label>
+            {{ form.e_lname }}
+          </div>
+          <div class="auth-reg-field">
+            <label for="{{ form.e_email.id_for_label }}">Email</label>
+            {{ form.e_email }}
+            {% if form.e_email.errors %}<small style="color:#b42318;">{{ form.e_email.errors|striptags }}</small>{% endif %}
+          </div>
+          <div class="auth-reg-field">
+            <label for="{{ form.e_phone.id_for_label }}">Phone</label>
+            {{ form.e_phone }}
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-reg-section">
+        <h2 class="auth-reg-section-title">Professional details</h2>
+        <div class="auth-reg-grid">
+          <div class="auth-reg-field">
+            <label for="{{ form.qualification.id_for_label }}">Qualification</label>
+            {{ form.qualification }}
+            {% if form.qualification.errors %}<small style="color:#b42318;">{{ form.qualification.errors|striptags }}</small>{% endif %}
+          </div>
+          <div class="auth-reg-field">
+            <label for="{{ form.experience.id_for_label }}">Experience</label>
+            {{ form.experience }}
+          </div>
+          <div class="auth-reg-field full">
+            <label for="{{ form.resume.id_for_label }}">Resume (PDF)</label>
+            {{ form.resume }}
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-reg-section">
+        <h2 class="auth-reg-section-title">Account</h2>
+        <div class="auth-reg-grid">
+          <div class="auth-reg-field">
+            <label for="{{ form.e_username.id_for_label }}">Username</label>
+            {{ form.e_username }}
+            {% if form.e_username.errors %}<small style="color:#b42318;">{{ form.e_username.errors|striptags }}</small>{% endif %}
+          </div>
+          <div class="auth-reg-field">
+            <label for="{{ form.e_password.id_for_label }}">Password</label>
+            {{ form.e_password }}
+          </div>
+        </div>
+      </section>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div style="margin-bottom:1rem;padding:0.75rem;border-radius:10px;background:#fde8e8;color:#b42318;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div style="margin-bottom:1rem;padding:0.75rem;border-radius:10px;background:#fde8e8;color:#b42318;">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="auth-reg-actions">
+        <button type="submit" class="auth-reg-submit">Create account</button>
+        <p class="auth-reg-login-link">
+          Already registered? <a href="{% url 'employlogin' %}">Sign in</a>
+        </p>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

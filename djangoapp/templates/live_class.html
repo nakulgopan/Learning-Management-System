@@ -2,41 +2,57 @@
 {% load static %}
 
 {% block content %}
-<head>
-    <link rel="stylesheet" href="{% static 'my_apps/css/live.css' %}">
-</head>
-<div class="white" style="background:white;">
-<div class="container mt-4" >
-    {% for folder, files in folder_wise_files.items %}
-        <div class="folder-section">
-            <center>
-                
-            <h3>{{ folder }}</h3>
-            </center>
-            <div class="row">
-                {% for file in files %}
-                    <div class="col-md-4">
-                        <div class="card mb-3">
-                            <div class="card-body">
-                               
-                                <h5 class="card-title">{{ file.title }}</h5>
-                                {% if file.description %}
-                                    <p class="card-text">{{ file.description }}</p>
-                                {% endif %}
-                                {% if file.video %}
-                                    <video width="100%" controls>
-                                        <source src="{{ file.video.url }}" type="video/mp4">
-                                        Your browser does not support the video tag.
-                                    </video>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
+<link rel="stylesheet" href="{% static 'my_apps/css/student-portal.css' %}?v=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<section class="sp">
+  <div class="sp-wrap">
+    <header class="sp-hero">
+      <div class="sp-hero-left">
+        <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="GEC">
+        <div>
+          <p class="eyebrow">Student portal</p>
+          <h1>Live Classes</h1>
+          <p>Browse class videos uploaded by faculty.</p>
         </div>
+      </div>
+    </header>
+
+    {% for folder, files in folder_wise_files.items %}
+      <article class="sp-panel">
+        <div class="sp-panel-head">
+          <h2>{{ folder }}</h2>
+        </div>
+        <div class="sp-panel-body">
+          {% if files %}
+            <div class="sp-video-grid">
+              {% for file in files %}
+                <div class="sp-video-card">
+                  <div class="body">
+                    <h3>{{ file.title }}</h3>
+                    {% if file.description %}
+                      <p>{{ file.description }}</p>
+                    {% endif %}
+                    {% if file.video %}
+                      <video controls>
+                        <source src="{{ file.video.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                      </video>
+                    {% else %}
+                      <div class="sp-empty">No video uploaded</div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="sp-empty">No classes in this folder yet.</div>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="sp-empty">No live class updates available.</div>
     {% endfor %}
-    
-</div>
-</div>
+  </div>
+</section>
 {% endblock %}

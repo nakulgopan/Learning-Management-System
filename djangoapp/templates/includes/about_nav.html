@@ -1,0 +1,8 @@
+{% comment %}Expects: active (college|principal|contact){% endcomment %}
+<div class="dept-nav-wrap">
+  <nav class="dept-nav" aria-label="About sections">
+    <a class="{% if active == 'college' %}active{% endif %}" href="{% url 'ourcollege' %}"><i class="bi bi-building"></i> Our College</a>
+    <a class="{% if active == 'principal' %}active{% endif %}" href="{% url 'principaldesk' %}"><i class="bi bi-person-badge"></i> Principal’s Desk</a>
+    <a class="{% if active == 'contact' %}active{% endif %}" href="{% url 'contactus' %}"><i class="bi bi-telephone"></i> Contact Us</a>
+  </nav>
+</div>

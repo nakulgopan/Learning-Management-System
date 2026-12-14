@@ -1,0 +1,25 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}?v=4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<section class="dept" style="--dept-hero-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_n0mgpan0mgpan0mg.jpg' %}')">
+  <header class="dept-hero">
+    <div class="dept-hero-inner">
+      <span class="dept-kicker">Department · CODE KDR</span>
+      <h1>Electrical &amp; Electronics Engineering</h1>
+    </div>
+  </header>
+
+  {% include 'includes/dept_nav.html' with dept='eee' active='publications' %}
+
+  <div class="dept-body">
+    <article class="dept-panel">
+      <div class="dept-panel-head"><h2>Publications</h2></div>
+      <div class="dept-panel-body"><div class="dept-empty">EEE publications will be listed here.</div></div>
+    </article>
+  </div>
+</section>
+{% endblock %}

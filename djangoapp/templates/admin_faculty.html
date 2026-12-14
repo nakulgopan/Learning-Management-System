@@ -1,0 +1,63 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="admin-page admin-shell">
+  {% include 'includes/admin_side.html' with admin_username=admin_username active='faculty' %}
+
+  <section class="admin-main">
+    <h1>Faculty</h1>
+    <p class="lead">Portal login accounts · to show staff on department pages use <a href="{% url 'admin_dept_faculty' %}">Dept Faculty</a></p>
+    <div style="margin:0 0 1rem;">
+      <a class="admin-btn" href="{% url 'admin_dept_faculty' %}"><i class="bi bi-plus-lg"></i> Add department faculty</a>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="admin-success">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="admin-panel">
+      {% if faculty_list %}
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Faculty ID</th>
+              <th>Email</th>
+              <th>Branch</th>
+              <th>Employment</th>
+              <th>Role</th>
+              <th>Username</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in faculty_list %}
+              <tr>
+                <td>{{ f.f_fname }} {{ f.f_lname }}</td>
+                <td>{{ f.Faculty_id }}</td>
+                <td>{{ f.f_email }}</td>
+                <td>{{ f.f_branch }}</td>
+                <td>{{ f.employment }}</td>
+                <td>{{ f.role }}</td>
+                <td>{{ f.f_username }}</td>
+                <td style="white-space:nowrap;">
+                  <a class="admin-btn" href="{% url 'admin_edit_faculty' f.pk %}">Edit</a>
+                  <a class="admin-btn admin-btn-danger" href="{% url 'admin_delete_faculty' f.pk %}" onclick="return confirm('Delete this faculty account?');">Delete</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="admin-empty">No faculty found.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

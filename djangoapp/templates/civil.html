@@ -2,125 +2,47 @@
 {% load static %}
 
 {% block content %}
-<head>
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-</head>
+<link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}?v=4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-sm bg-primary navbar-dark" id="Department">
-    Civil Engineering
-</nav>
-
-<!-- Sidebar and Content -->
-<div class="container-fluid ">
-    <div class="row">
-        <!-- Sidebar -->
-        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block sidebar" style="height: 750px;cursor:pointer;background:rgb(224,224,224); ">
-            <div class="position-sticky pt-3">
-                <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link " href="/cevisionmission/" >
-                            <i class="bi bi-tv"></i> Vision Mission
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/cehod/">
-                            <i class="bi bi-person-fill"></i> HOD's Desk
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link"  href="/cefaculty/">
-                            <i class="bi bi-people-fill"></i> Faculty/Staff
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/cefacilities/">
-                            
-                            <i class="bi bi-activity"></i>Facilities
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/publications/">
-                            <i class="bi bi-journal-text"></i>  Publications
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/placement/">
-                            <i class="bi bi-ui-checks-grid"></i> Placement
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Events/">
-                            <i class="bi bi-check2-square"></i> Events
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/clubs/">
-                            <i class="bi bi-calendar"></i> Department Committees/Clubs
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link " href="/civilengineering/" >
-                            <i class="bi bi-arrow-left"></i> Back
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </nav>
-
-        <!-- Main Content Area -->
-        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4" style="background:rgb(255, 255, 255); ">
-            <div id="main-content" class="content-box" style="justify-items:center; background:rgb(255, 255, 255); color:black;">
-                <h2>Welcome</h2>
-                <p>A Civil Engineering Department in a college focuses on educating students about the design, construction, and maintenance of infrastructure projects such as buildings, roads, bridges, dams, and water supply systems. It typically offers undergraduate (B.Tech/B.E.).
-                   <br>
-                   <b> Key Areas of Study</b>
-                   <br>
-                    Structural Engineering – Design and analysis of buildings and bridges.
-                    <br>
-                    Geotechnical Engineering – Soil mechanics and foundation design.
-                    <br>
-                    Transportation Engineering – Roads, highways, railways, and traffic management.
-                    <br>
-                    Environmental Engineering – Wastewater treatment, pollution control, and sustainable construction.
-                    <br>
-                    Water Resources Engineering – Dams, canals, and flood control systems.
-                    <br>
-                    Construction Management – Planning, scheduling, and execution of civil projects.
-                    <br>
-                    Facilities in a Civil Engineering Department
-                    Well-equipped labs (Surveying, Material Testing, Concrete Lab, Geotechnical Lab).
-                    <br>
-                    Software training (AutoCAD, STAAD.Pro, Revit, Primavera).
-                    <br>
-                    Field visits to construction sites for practical exposure.
-                    <br>
-                    Workshops & Seminars by industry professionals.
-                    <br>
-                    Internships & Projects for real-world experience.
-                    <br>
-                    <b>Career Opportunities
-                    Graduates can work as:</b><br>
-                    
-                    Civil Engineers in construction companies, government departments (PWD, NHAI), and consultancies.
-                    
-                    Structural Engineers, Site Engineers, Project Managers.
-                    
-                    Environmental Engineers focusing on sustainability.
-                    
-                    Research Scholars in advanced civil engineering fields.</p>
-            </div>
-        </main>
+<section class="dept" style="--dept-hero-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_exvskiexvskiexvs.jpg' %}')">
+  <header class="dept-hero">
+    <div class="dept-hero-inner">
+      <span class="dept-kicker">Department · CODE KDR</span>
+      <h1>Civil Engineering</h1>
+      <p>Infrastructure, structures, and sustainable built environments.</p>
     </div>
-</div>
+  </header>
 
-<!-- External JavaScript -->
-<script src="{% static 'my_apps/js/department.js' %}"></script>
-<script>let files = JSON.parse('{{ files|safe }}');</script>
+  {% include 'includes/dept_nav.html' with dept='ce' active='home' %}
 
+  <div class="dept-body">
+    <article class="dept-panel">
+      <div class="dept-panel-head">
+        <h2>Overview</h2>
+        <p>Welcome to Civil Engineering at GEC Kaadoor</p>
+      </div>
+      <div class="dept-panel-body">
+        <p>
+          The Civil Engineering department focuses on the design, construction, and maintenance of
+          infrastructure such as buildings, roads, bridges, dams, and water systems.
+        </p>
+        <p><strong>Key areas of study</strong></p>
+        <ul class="dept-list">
+          <li>Structural Engineering — design and analysis of buildings and bridges</li>
+          <li>Geotechnical Engineering — soil mechanics and foundation design</li>
+          <li>Transportation Engineering — roads, highways, and traffic systems</li>
+          <li>Environmental Engineering — wastewater, pollution control, sustainability</li>
+          <li>Water Resources Engineering — dams, canals, and flood control</li>
+          <li>Construction Management — planning, scheduling, and project execution</li>
+        </ul>
+        <div class="dept-grid" style="margin-top:1.1rem;">
+          <div class="dept-card"><h3>Labs</h3><p>Surveying, material testing, concrete, and geotechnical labs.</p></div>
+          <div class="dept-card"><h3>Software</h3><p>AutoCAD, STAAD.Pro, Revit, and project tools.</p></div>
+          <div class="dept-card"><h3>Practice</h3><p>Field study, consultancy exposure, and industry talks.</p></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
 {% endblock %}

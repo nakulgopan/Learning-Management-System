@@ -1,67 +1,99 @@
 {% extends 'index.html' %}
-{%load static%}
-	{% block content %}
-    <head>
-        <link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}">
-    </head>
-    <nav class="navbar navbar-expand-sm bg-success navbar-dark" id="Department">
-        
-        Applied Science 
-        
-    </nav>
-    <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-light sidebar" style='height:750px;'>
-        <div class="position-sticky pt-3">
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link active" href="#">
-                        <i class="bi bi-tv"></i>
-                        Vision Mission
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="bi bi-activity"></i>
-                        HOD's Desk
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="bi bi-list-check"></i>
-                        Faculty/Staff
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="bi bi-journal-text"></i>
-                        Facilities
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="bi bi-pencil-square"></i>
-                        Application form
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="bi bi-ui-checks-grid"></i>
-                        Placement
-                    </a>
-                    
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="bi bi-check2-square"></i>
-                        Events
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        <i class="bi bi-calendar"></i>
-                        Department commities/Clubs
-                    </a>
-                </li>
-            </ul>
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}?v=4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<section class="dept" style="--dept-hero-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_ac67zbac67zbac67.jpg' %}')">
+  <header class="dept-hero">
+    <div class="dept-hero-inner">
+      <span class="dept-kicker">Department · CODE KDR</span>
+      <h1>Applied Science</h1>
+      <p>Strong foundations in mathematics, physics, and chemistry for every engineering path.</p>
+    </div>
+  </header>
+
+  {% include 'includes/dept_nav.html' with dept='as' active='home' %}
+
+  <div class="dept-body">
+    <article id="overview" class="dept-panel">
+      <div class="dept-panel-head">
+        <h2>Overview</h2>
+        <p>Supporting all branches with core science education</p>
+      </div>
+      <div class="dept-panel-body">
+        <p>
+          The Applied Science department strengthens first-year and foundation learning through mathematics,
+          engineering physics, chemistry, and communication skills. It builds analytical thinking for all
+          engineering programmes at GEC Kaadoor.
+        </p>
+        <div class="dept-grid" style="margin-top:1.1rem;">
+          <div class="dept-card"><h3>Mathematics</h3><p>Engineering mathematics and problem-solving skills.</p></div>
+          <div class="dept-card"><h3>Physics &amp; Chemistry</h3><p>Lab-based science for engineering applications.</p></div>
+          <div class="dept-card"><h3>Communication</h3><p>Language and soft skills for professional growth.</p></div>
         </div>
-    </nav>
-    
-    {%endblock%}
+      </div>
+    </article>
+
+    <article id="vision" class="dept-panel">
+      <div class="dept-panel-head"><h2>Vision &amp; Mission</h2></div>
+      <div class="dept-panel-body">
+        <p><strong>Vision:</strong> Provide a rigorous scientific foundation that enables excellence across engineering disciplines.</p>
+        <ul class="dept-list">
+          <li>Deliver concept-driven teaching with laboratory practice.</li>
+          <li>Encourage curiosity, experimentation, and academic integrity.</li>
+          <li>Support interdisciplinary learning for all departments.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="hod" class="dept-panel">
+      <div class="dept-panel-head"><h2>HoD's Desk</h2></div>
+      <div class="dept-panel-body">
+        <p>Applied Science is the gateway to engineering learning. We help students build confidence in fundamentals and develop habits of clear thinking.</p>
+        <div class="dept-empty" style="margin-top:0.75rem;">HoD profile details will be updated soon.</div>
+      </div>
+    </article>
+
+    <article id="faculty" class="dept-panel">
+      <div class="dept-panel-head"><h2>Faculty / Staff</h2></div>
+      <div class="dept-panel-body">
+        <div class="dept-staff">
+          {% for file in staff %}
+          <div class="dept-staff-card">
+            {% if file.images %}
+              <img src="{{ file.images.url }}" alt="{{ file.Name }}">
+            {% else %}
+              <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="Faculty">
+            {% endif %}
+            <div class="meta">
+              <h3>{{ file.Name }}</h3>
+              <p>{{ file.Position }}{% if file.Qualification %} · {{ file.Qualification }}{% endif %}</p>
+            </div>
+          </div>
+          {% empty %}
+          <div class="dept-empty" style="grid-column:1/-1;">No faculty profiles added yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+
+    <article id="facilities" class="dept-panel">
+      <div class="dept-panel-head"><h2>Facilities</h2></div>
+      <div class="dept-panel-body">
+        <ul class="dept-list">
+          <li>Physics Laboratory</li>
+          <li>Chemistry Laboratory</li>
+          <li>Language and communication support</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="events" class="dept-panel">
+      <div class="dept-panel-head"><h2>Events</h2></div>
+      <div class="dept-panel-body"><div class="dept-empty">Science clubs, quizzes, and academic events will be listed here.</div></div>
+    </article>
+  </div>
+</section>
+{% endblock %}

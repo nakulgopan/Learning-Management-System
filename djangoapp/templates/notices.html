@@ -1,36 +1,97 @@
-{% extends "index.html" %}
+{% extends 'index.html' %}
 {% load static %}
-<head>
-    <link rel="stylesheet" href="{% static 'my_apps/css/notice.css' %}"> 
-</head> 
-        {%block content%}
-        <div style="justify-content: center; background:white; height:750px;">
-            <table border="1" >
-                <tr style="margin-left:5px;">
-                    <th style="background:rgb(50, 54, 58);width:575px;color:white;text-align: center;justify-content: center;">Title</th>
-                    <th style="background:rgb(50, 54, 58);width:575px;color:white;text-align: center;justify-content: center;">Documents</th>
-                    <th style="background:rgb(50, 54, 58);width:575px;color:white;text-align: center;justify-content: center;">Links</th>
-                </tr>
-                {% for job in jobs %}
-                <tr style="background:rgb(210, 211, 213);width:510px;text-align: center;justify-content: center;">
-                    <td><strong>{{ job.title }}</strong></td>
-                    <td>
-                        {% if job.pdf_file %}
-                            <a href="{{ job.pdf_file.url }}" target="_blank">Notification</a>  
-                        {% else %}
-                            No Document
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if job.apply_link %}
-                            <a href="{{ job.apply_link }}" class="btn btn-success">Click Here</a>  
-                        {% else %}
-                            
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </table>
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}?v=5">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<section class="dept" style="--dept-hero-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_n0mgpan0mgpan0mg.jpg' %}')">
+  <header class="dept-hero">
+    <div class="dept-hero-inner">
+      <span class="dept-kicker">Campus · CODE KDR</span>
+      <h1>Notices &amp; Openings</h1>
+      <p>Official notifications and employment opportunities.</p>
+    </div>
+  </header>
+
+  <div class="dept-body">
+    {% if messages %}
+      {% for message in messages %}
+        <div style="margin-bottom:1rem;padding:0.75rem 1rem;border-radius:10px;background:#e8f6ef;color:#0b5c3d;border:1px solid #b7e4c7;">
+          {{ message }}
         </div>
-        
-            {%endblock%}
+      {% endfor %}
+    {% endif %}
+
+    <article class="dept-panel">
+      <div class="dept-panel-head" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+        <div>
+          <h2>Latest notices</h2>
+          <p>
+            {% if e_logged_in %}
+              Signed in as {{ e_fname }} · you can apply online
+            {% else %}
+              View documents freely · sign in to apply for jobs
+            {% endif %}
+          </p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          {% if e_logged_in %}
+            <a class="admin-btn" href="{% url 'employlogout' %}" style="display:inline-flex;align-items:center;padding:0.45rem 0.85rem;border-radius:8px;background:#eef3f0;color:#15202b;text-decoration:none;font-weight:600;font-size:0.9rem;">Sign out</a>
+          {% else %}
+            <a href="{% url 'employlogin' %}" style="display:inline-flex;align-items:center;padding:0.45rem 0.85rem;border-radius:8px;background:#1f8a5b;color:#fff;text-decoration:none;font-weight:600;font-size:0.9rem;">Employment login</a>
+            <a href="{% url 'employregister' %}" style="display:inline-flex;align-items:center;padding:0.45rem 0.85rem;border-radius:8px;background:#eef3f0;color:#15202b;text-decoration:none;font-weight:600;font-size:0.9rem;">Register</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="dept-panel-body" style="padding:0;">
+        {% if jobs %}
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:0.85rem 1.1rem;background:#f5f8f6;border-bottom:1px solid rgba(26,35,50,0.12);">Title</th>
+                <th style="text-align:left;padding:0.85rem 1.1rem;background:#f5f8f6;border-bottom:1px solid rgba(26,35,50,0.12);">Document</th>
+                <th style="text-align:left;padding:0.85rem 1.1rem;background:#f5f8f6;border-bottom:1px solid rgba(26,35,50,0.12);">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for job in jobs %}
+                <tr>
+                  <td style="padding:0.9rem 1.1rem;border-bottom:1px solid rgba(26,35,50,0.08);"><strong>{{ job.title }}</strong></td>
+                  <td style="padding:0.9rem 1.1rem;border-bottom:1px solid rgba(26,35,50,0.08);">
+                    {% if job.pdf_file %}
+                      <a href="{{ job.pdf_file.url }}" target="_blank" rel="noopener" style="color:#1f8a5b;font-weight:600;text-decoration:none;">View PDF</a>
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                  <td style="padding:0.9rem 1.1rem;border-bottom:1px solid rgba(26,35,50,0.08);">
+                    {% if job.is_employment %}
+                      {% if e_logged_in %}
+                        {% if job.id in applied_ids %}
+                          <span style="display:inline-block;padding:0.35rem 0.75rem;border-radius:8px;background:#dce8e1;color:#3d5a4c;font-weight:600;font-size:0.88rem;">Applied</span>
+                        {% else %}
+                          <a href="{% url 'employapply' job.pk %}" style="display:inline-block;padding:0.35rem 0.75rem;border-radius:8px;background:#1f8a5b;color:#fff;font-weight:600;font-size:0.88rem;text-decoration:none;">Apply now</a>
+                        {% endif %}
+                      {% else %}
+                        <a href="{% url 'employlogin' %}" style="display:inline-block;padding:0.35rem 0.75rem;border-radius:8px;background:#1f8a5b;color:#fff;font-weight:600;font-size:0.88rem;text-decoration:none;">Sign in to apply</a>
+                      {% endif %}
+                    {% elif job.apply_link %}
+                      <a href="{{ job.apply_link }}" target="_blank" rel="noopener" style="color:#1f8a5b;font-weight:600;text-decoration:none;">Open link</a>
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p style="padding:1.5rem 1.1rem;color:#5c6b7a;text-align:center;margin:0;">No notices posted yet.</p>
+        {% endif %}
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

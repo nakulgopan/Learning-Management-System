@@ -1,0 +1,67 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="admin-page admin-shell">
+  {% include 'includes/admin_side.html' with admin_username=admin_username active='corrections' %}
+
+  <section class="admin-main">
+    <h1>Profile corrections</h1>
+    <p class="lead">Final admin approval for faculty profile updates</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="admin-success">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="admin-panel">
+      <h2>Pending admin approval</h2>
+      {% if pending %}
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Faculty</th>
+              <th>Proposed changes</th>
+              <th>Notes</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in pending %}
+              <tr>
+                <td>{{ req.faculty.f_fname }} {{ req.faculty.f_lname }} ({{ req.faculty.f_branch }})</td>
+                <td>
+                  Title: {{ req.proposed_title|default:"—" }}<br>
+                  Qualification: {{ req.proposed_qualification|default:"—" }}<br>
+                  Experience: {{ req.proposed_experience|default:"—" }}<br>
+                  Phone: {{ req.proposed_phone|default:"—" }}
+                  {% if req.proposed_photo %}<br><a href="{{ req.proposed_photo.url }}" target="_blank">New photo</a>{% endif %}
+                </td>
+                <td>
+                  HoD: {{ req.hod_note|default:"—" }}<br>
+                  Principal: {{ req.principal_note|default:"—" }}
+                </td>
+                <td>
+                  <form method="POST" style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+                    {% csrf_token %}
+                    <input type="hidden" name="request_id" value="{{ req.id }}">
+                    <input type="text" name="note" placeholder="Admin note" style="min-width:120px;border:1px solid rgba(26,35,50,0.12);border-radius:8px;padding:0.35rem 0.55rem;">
+                    <button class="admin-btn" name="decision" value="approve" type="submit">Approve</button>
+                    <button class="admin-btn admin-btn-danger" name="decision" value="reject" type="submit">Reject</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="admin-empty">No profile corrections waiting for admin.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

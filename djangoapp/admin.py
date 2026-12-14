@@ -9,7 +9,8 @@ from .models import *
 #password:************
 # admin.py
 class NoticeAdmin(admin.ModelAdmin):
-    list_display = ('title', 'pdf_file', 'apply_link')  # Display these fields in the admin interface
+    list_display = ('title', 'is_employment', 'pdf_file', 'apply_link')
+    list_filter = ('is_employment',)
     search_fields = ('title',)
 
 
@@ -23,6 +24,8 @@ admin.site.register(gallery,gallery_Admin)
 admin.site.register(Notice, NoticeAdmin)
 admin.site.register(student_login)
 admin.site.register(faculty_login)
+admin.site.register(employ_login)
+admin.site.register(JobApplication)
 admin.site.register(Folder)
 admin.site.register(File)
 admin.site.register(cefacaulty)

@@ -1,0 +1,63 @@
+{% comment %}
+Expects: dept (cse|ce|ece|eee|me|as), active (home|vision|hod|faculty|facilities|publications|placement|events|clubs)
+{% endcomment %}
+<div class="dept-nav-wrap">
+  <nav class="dept-nav" aria-label="Department sections">
+    {% if dept == 'cse' %}
+      <a class="{% if active == 'home' %}active{% endif %}" href="{% url 'cse' %}"><i class="bi bi-house"></i> Overview</a>
+      <a class="{% if active == 'vision' %}active{% endif %}" href="{% url 'csevission' %}"><i class="bi bi-eye"></i> Vision &amp; Mission</a>
+      <a class="{% if active == 'hod' %}active{% endif %}" href="{% url 'csehod' %}"><i class="bi bi-person-badge"></i> HoD's Desk</a>
+      <a class="{% if active == 'faculty' %}active{% endif %}" href="{% url 'csefaculty' %}"><i class="bi bi-people"></i> Faculty</a>
+      <a class="{% if active == 'facilities' %}active{% endif %}" href="{% url 'csefacilities' %}"><i class="bi bi-building"></i> Facilities</a>
+      <a class="{% if active == 'publications' %}active{% endif %}" href="{% url 'csepublications' %}"><i class="bi bi-journal-text"></i> Publications</a>
+      <a class="{% if active == 'placement' %}active{% endif %}" href="{% url 'cseplacement' %}"><i class="bi bi-briefcase"></i> Placement</a>
+      <a class="{% if active == 'events' %}active{% endif %}" href="{% url 'cseevents' %}"><i class="bi bi-calendar-event"></i> Events</a>
+      <a class="{% if active == 'clubs' %}active{% endif %}" href="{% url 'cseclubs' %}"><i class="bi bi-people-fill"></i> Clubs</a>
+    {% elif dept == 'ce' %}
+      <a class="{% if active == 'home' %}active{% endif %}" href="{% url 'civilengineering' %}"><i class="bi bi-house"></i> Overview</a>
+      <a class="{% if active == 'vision' %}active{% endif %}" href="{% url 'cevission' %}"><i class="bi bi-eye"></i> Vision &amp; Mission</a>
+      <a class="{% if active == 'hod' %}active{% endif %}" href="{% url 'cehod' %}"><i class="bi bi-person-badge"></i> HoD's Desk</a>
+      <a class="{% if active == 'faculty' %}active{% endif %}" href="{% url 'cefaculty' %}"><i class="bi bi-people"></i> Faculty</a>
+      <a class="{% if active == 'facilities' %}active{% endif %}" href="{% url 'cefacilities' %}"><i class="bi bi-building"></i> Facilities</a>
+      <a class="{% if active == 'publications' %}active{% endif %}" href="{% url 'cepublications' %}"><i class="bi bi-journal-text"></i> Publications</a>
+      <a class="{% if active == 'placement' %}active{% endif %}" href="{% url 'ceplacement' %}"><i class="bi bi-briefcase"></i> Placement</a>
+      <a class="{% if active == 'events' %}active{% endif %}" href="{% url 'ceevents' %}"><i class="bi bi-calendar-event"></i> Events</a>
+      <a class="{% if active == 'clubs' %}active{% endif %}" href="{% url 'ceclubs' %}"><i class="bi bi-people-fill"></i> Clubs</a>
+    {% elif dept == 'ece' %}
+      <a class="{% if active == 'home' %}active{% endif %}" href="{% url 'ece' %}"><i class="bi bi-house"></i> Overview</a>
+      <a class="{% if active == 'vision' %}active{% endif %}" href="{% url 'ecevission' %}"><i class="bi bi-eye"></i> Vision &amp; Mission</a>
+      <a class="{% if active == 'hod' %}active{% endif %}" href="{% url 'ecehod' %}"><i class="bi bi-person-badge"></i> HoD's Desk</a>
+      <a class="{% if active == 'faculty' %}active{% endif %}" href="{% url 'ecefaculty' %}"><i class="bi bi-people"></i> Faculty</a>
+      <a class="{% if active == 'facilities' %}active{% endif %}" href="{% url 'ecefacilities' %}"><i class="bi bi-building"></i> Facilities</a>
+      <a class="{% if active == 'publications' %}active{% endif %}" href="{% url 'ecepublications' %}"><i class="bi bi-journal-text"></i> Publications</a>
+      <a href="#"><i class="bi bi-briefcase"></i> Placement</a>
+      <a href="#"><i class="bi bi-calendar-event"></i> Events</a>
+      <a href="#"><i class="bi bi-people-fill"></i> Clubs</a>
+    {% elif dept == 'eee' %}
+      <a class="{% if active == 'home' %}active{% endif %}" href="{% url 'eee' %}"><i class="bi bi-house"></i> Overview</a>
+      <a class="{% if active == 'vision' %}active{% endif %}" href="{% url 'eeevission' %}"><i class="bi bi-eye"></i> Vision &amp; Mission</a>
+      <a class="{% if active == 'hod' %}active{% endif %}" href="{% url 'eeehod' %}"><i class="bi bi-person-badge"></i> HoD's Desk</a>
+      <a class="{% if active == 'faculty' %}active{% endif %}" href="{% url 'eeefaculty' %}"><i class="bi bi-people"></i> Faculty</a>
+      <a class="{% if active == 'facilities' %}active{% endif %}" href="{% url 'eeefacilities' %}"><i class="bi bi-building"></i> Facilities</a>
+      <a class="{% if active == 'publications' %}active{% endif %}" href="{% url 'eeepublications' %}"><i class="bi bi-journal-text"></i> Publications</a>
+      <a class="{% if active == 'placement' %}active{% endif %}" href="{% url 'eeeplacement' %}"><i class="bi bi-briefcase"></i> Placement</a>
+      <a class="{% if active == 'events' %}active{% endif %}" href="{% url 'eeeevents' %}"><i class="bi bi-calendar-event"></i> Events</a>
+      <a class="{% if active == 'clubs' %}active{% endif %}" href="{% url 'eeeclubs' %}"><i class="bi bi-people-fill"></i> Clubs</a>
+    {% elif dept == 'me' %}
+      <a class="{% if active == 'home' %}active{% endif %}" href="{% url 'mechanical' %}#overview"><i class="bi bi-house"></i> Overview</a>
+      <a class="{% if active == 'vision' %}active{% endif %}" href="{% url 'mechanical' %}#vision"><i class="bi bi-eye"></i> Vision &amp; Mission</a>
+      <a class="{% if active == 'hod' %}active{% endif %}" href="{% url 'mechanical' %}#hod"><i class="bi bi-person-badge"></i> HoD's Desk</a>
+      <a class="{% if active == 'faculty' %}active{% endif %}" href="{% url 'mechanical' %}#faculty"><i class="bi bi-people"></i> Faculty</a>
+      <a class="{% if active == 'facilities' %}active{% endif %}" href="{% url 'mechanical' %}#facilities"><i class="bi bi-building"></i> Facilities</a>
+      <a class="{% if active == 'placement' %}active{% endif %}" href="{% url 'mechanical' %}#placement"><i class="bi bi-briefcase"></i> Placement</a>
+      <a class="{% if active == 'events' %}active{% endif %}" href="{% url 'mechanical' %}#events"><i class="bi bi-calendar-event"></i> Events</a>
+    {% else %}
+      <a class="{% if active == 'home' %}active{% endif %}" href="{% url 'applied' %}#overview"><i class="bi bi-house"></i> Overview</a>
+      <a class="{% if active == 'vision' %}active{% endif %}" href="{% url 'applied' %}#vision"><i class="bi bi-eye"></i> Vision &amp; Mission</a>
+      <a class="{% if active == 'hod' %}active{% endif %}" href="{% url 'applied' %}#hod"><i class="bi bi-person-badge"></i> HoD's Desk</a>
+      <a class="{% if active == 'faculty' %}active{% endif %}" href="{% url 'applied' %}#faculty"><i class="bi bi-people"></i> Faculty</a>
+      <a class="{% if active == 'facilities' %}active{% endif %}" href="{% url 'applied' %}#facilities"><i class="bi bi-building"></i> Facilities</a>
+      <a class="{% if active == 'events' %}active{% endif %}" href="{% url 'applied' %}#events"><i class="bi bi-calendar-event"></i> Events</a>
+    {% endif %}
+  </nav>
+</div>
