@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from djangoapp import views
+from djangoapp import views, portal_views, biometric
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -25,7 +25,31 @@ from django.conf.urls.static import static
 urlpatterns = [
 
     path('django-admin/', admin.site.urls),
-    path('admin/', views.admin_login, name='admin_login'),
+    path('admin/', portal_views.login_chooser, name='admin_login'),
+    path('admin/login/', views.admin_login_form, name='admin_login_form'),
+    path('admin/secret/', portal_views.login_secret, name='login_secret'),
+    path('admin/secret/recover/', portal_views.login_secret_recover, name='login_secret_recover'),
+    path('faculty/secret-keys/', biometric.principal_secret_keys, name='principal_secret_keys'),
+    path('biometric/register/options/', biometric.bio_register_options, name='bio_register_options'),
+    path('biometric/register/verify/', biometric.bio_register_verify, name='bio_register_verify'),
+    path('biometric/auth/options/', biometric.bio_auth_options, name='bio_auth_options'),
+    path('biometric/auth/verify/', biometric.bio_auth_verify, name='bio_auth_verify'),
+    path('admin/superadmin/recover/', portal_views.superadmin_secret_recover, name='superadmin_secret_recover'),
+    path('admin/departments/', portal_views.department_choose, name='portal_departments'),
+    path('admin/department/<slug:slug>/', portal_views.department_login, name='portal_department_login'),
+    path('admin/exam-cell/', portal_views.exam_login, name='portal_exam_login'),
+    path('admin/logins/', portal_views.admin_portal_accounts, name='admin_portal_accounts'),
+    path('portal/logout/', portal_views.portal_logout, name='portal_logout'),
+    path('portal/department/', portal_views.dept_portal, name='dept_portal'),
+    path('portal/department/faculty/', views.admin_dept_faculty, name='dept_faculty'),
+    path('portal/department/roles/', portal_views.dept_roles, name='dept_roles'),
+    path('admin/roles/', portal_views.admin_roles, name='admin_roles'),
+    path('portal/department/duties/', portal_views.dept_duties, name='dept_duties'),
+    path('portal/department/activities/', portal_views.dept_activities, name='dept_activities'),
+    path('portal/department/placements/', portal_views.dept_placements, name='dept_placements'),
+    path('portal/exam-cell/', portal_views.exam_portal, name='exam_portal'),
+    path('portal/exam-cell/duties/', portal_views.exam_duties, name='exam_duties'),
+    path('portal/exam-cell/notices/', portal_views.exam_notices, name='exam_notices'),
     path('admin/dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('admin/students/', views.admin_students, name='admin_students'),
     path('admin/faculty/', views.admin_faculty, name='admin_faculty'),

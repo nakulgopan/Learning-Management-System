@@ -12,6 +12,8 @@
   <a class="{% if active == 'university' %}active{% endif %}" href="{% url 'admin_university' %}"><i class="bi bi-bank"></i> University &amp; Syllabus</a>
   <a class="{% if active == 'desks' %}active{% endif %}" href="{% url 'admin_desks' %}"><i class="bi bi-chat-quote"></i> HoD &amp; Principal Desk</a>
   <a class="{% if active == 'notices' %}active{% endif %}" href="{% url 'admin_notices' %}"><i class="bi bi-megaphone"></i> Notices &amp; Jobs</a>
+  <a class="{% if active == 'roles' %}active{% endif %}" href="{% url 'admin_roles' %}"><i class="bi bi-person-badge"></i> Faculty Roles</a>
+  <a class="{% if active == 'logins' %}active{% endif %}" href="{% url 'admin_portal_accounts' %}"><i class="bi bi-key-fill"></i> Dept &amp; Exam Logins</a>
   <a class="{% if active == 'registrations' %}active{% endif %}" href="{% url 'admin_registrations' %}"><i class="bi bi-person-check"></i> Registrations</a>
   <a class="{% if active == 'corrections' %}active{% endif %}" href="{% url 'admin_profile_corrections' %}"><i class="bi bi-person-gear"></i> Corrections</a>
   <a class="{% if active == 'manage_super' %}active{% endif %}" href="{% url 'admin_manage_superadmin' %}"><i class="bi bi-key"></i> Manage Superadmin</a>

@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=4">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 <style>
   .faculty-search { position: relative; }
@@ -63,7 +63,11 @@
 </style>
 
 <div class="admin-page admin-shell">
-  {% include 'includes/admin_side.html' with admin_username=admin_username active='dept_faculty' %}
+  {% if portal_mode %}
+    {% include 'includes/portal_side.html' with active='faculty' %}
+  {% else %}
+    {% include 'includes/admin_side.html' with admin_username=admin_username active='dept_faculty' %}
+  {% endif %}
 
   <section class="admin-main">
     <h1>Department Faculty</h1>
@@ -75,6 +79,7 @@
       {% endfor %}
     {% endif %}
 
+    {% if not portal_mode %}
     <div class="admin-panel">
       <h2>Choose department</h2>
       <div style="padding:1rem;display:flex;flex-wrap:wrap;gap:0.5rem;">
@@ -87,6 +92,7 @@
         {% endfor %}
       </div>
     </div>
+    {% endif %}
 
     <div class="admin-panel">
       <h2>Add faculty to {{ selected_label }}</h2>

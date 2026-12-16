@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=4">
 
 <section
   class="admin-page admin-login-wrap"
@@ -28,6 +28,7 @@
 
       <button type="submit">Log In</button>
     </form>
+    <p style="margin-top:1rem;"><a href="{% url 'admin_login' %}" style="color:#5c6b7a;text-decoration:none;">&larr; All logins</a></p>
   </div>
 </section>
 {% endblock %}

@@ -52,7 +52,8 @@ special_responsibility_choices = (
     ('Dean', 'Dean'),
     ('IQAC Coordinator', 'IQAC Coordinator'),
     ('Placement Officer', 'Placement Officer'),
-    ('Exam Cell', 'Exam Cell'),
+    ('Exam Cell Coordinator', 'Exam Cell Coordinator'),
+    ('Timetable Coordinator', 'Timetable Coordinator'),
 )
 
 faculty_title_choices = (
@@ -601,3 +602,141 @@ class Programme(models.Model):
 
     def __str__(self):
         return f"{self.level} · {self.name} ({', '.join(self.dept_codes)})"
+
+
+class PortalAccount(models.Model):
+    """Login for a department office or the Exam Cell (separate from the main college admin)."""
+    ROLES = (('dept', 'Department'), ('exam', 'Exam Cell'))
+    role = models.CharField(max_length=5, choices=ROLES)
+    dept_code = models.CharField(max_length=6, blank=True, default='')   # empty for the Exam Cell
+    username = models.CharField(max_length=50, unique=True)
+    password_hash = models.CharField(max_length=200)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.get_role_display()} {self.dept_code} ({self.username})"
+
+
+class DutyAssignment(models.Model):
+    """A duty given to a faculty member by a department office or by the Exam Cell."""
+    SCOPES = (('dept', 'Department duty'), ('exam', 'Exam duty'))
+    scope = models.CharField(max_length=5, choices=SCOPES, default='dept')
+    dept_code = models.CharField(max_length=6, blank=True, default='')
+    faculty_name = models.CharField(max_length=150)
+    faculty_email = models.CharField(max_length=254, blank=True, default='')
+    title = models.CharField(max_length=200)
+    duty_date = models.DateField(null=True, blank=True)
+    venue = models.CharField(max_length=200, blank=True, default='')
+    details = models.TextField(blank=True, default='')
+    assigned_by = models.CharField(max_length=80, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.title} - {self.faculty_name}"
+
+
+class DeptActivity(models.Model):
+    """A departmental activity / event shown on the department's public Events page."""
+    CATEGORIES = (('workshop', 'Workshop'), ('talk', 'Technical talk'), ('seminar', 'Seminar'),
+                  ('visit', 'Industrial visit'), ('competition', 'Competition'), ('other', 'Other'))
+    dept_code = models.CharField(max_length=6)
+    title = models.CharField(max_length=200)
+    category = models.CharField(max_length=12, choices=CATEGORIES, default='other')
+    activity_date = models.DateField(null=True, blank=True)
+    venue = models.CharField(max_length=200, blank=True, default='')
+    description = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-activity_date', '-created_at']
+
+    def __str__(self):
+        return f"{self.dept_code}: {self.title}"
+
+
+class LoginSecret(models.Model):
+    """The secret key that must be entered before the Admin / Department / Exam Cell login forms are shown."""
+    key_hash = models.CharField(max_length=200)
+    # Encrypted copy so the Principal can look the key up if it is forgotten.
+    key_cipher = models.TextField(blank=True, default='')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @staticmethod
+    def _fernet():
+        import base64, hashlib
+        from cryptography.fernet import Fernet
+        from django.conf import settings
+        return Fernet(base64.urlsafe_b64encode(hashlib.sha256(settings.SECRET_KEY.encode()).digest()))
+
+    def set_key(self, raw):
+        from django.contrib.auth.hashers import make_password
+        self.key_hash = make_password(raw)
+        self.key_cipher = self._fernet().encrypt(raw.encode()).decode()
+        self.save()
+
+    def reveal(self):
+        """The current key, or '' if it was set before keys were stored (then it must be regenerated)."""
+        if not self.key_cipher:
+            return ''
+        try:
+            return self._fernet().decrypt(self.key_cipher.encode()).decode()
+        except Exception:
+            return ''
+
+    @classmethod
+    def get_solo(cls):
+        from django.conf import settings
+        obj = cls.objects.first()
+        if obj:
+            return obj
+        obj = cls(key_hash='')
+        obj.set_key(getattr(settings, 'PORTAL_LOGIN_DEFAULT_KEY', 'GEC-LOGIN-2026'))
+        return obj
+
+
+class PlacementActivity(models.Model):
+    """A placement drive / training / achievement added by a department, shown on its public Placement page."""
+    KINDS = (('drive', 'Campus drive'), ('training', 'Placement training'), ('offer', 'Offer / selection'),
+             ('internship', 'Internship'), ('other', 'Other'))
+    dept_code = models.CharField(max_length=6)
+    kind = models.CharField(max_length=12, choices=KINDS, default='drive')
+    title = models.CharField(max_length=200)
+    company = models.CharField(max_length=150, blank=True, default='')
+    activity_date = models.DateField(null=True, blank=True)
+    roles = models.CharField(max_length=200, blank=True, default='')
+    package = models.CharField(max_length=80, blank=True, default='')
+    students_selected = models.PositiveIntegerField(null=True, blank=True)
+    venue = models.CharField(max_length=200, blank=True, default='')
+    description = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-activity_date', '-created_at']
+
+    def __str__(self):
+        return f"{self.dept_code}: {self.title}"
+
+
+class PrincipalAccess(models.Model):
+    """Access code the Principal must enter (or replace with a fingerprint) to open the secret-keys page."""
+    owner = models.CharField(max_length=150, unique=True)  # faculty_login.f_username
+    pin_hash = models.CharField(max_length=200)
+    failed = models.PositiveIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class BiometricCredential(models.Model):
+    """A fingerprint / device-unlock passkey (WebAuthn) enrolled by the Principal."""
+    owner = models.CharField(max_length=150)  # faculty_login.f_username
+    credential_id = models.CharField(max_length=600, unique=True)
+    public_key = models.TextField()
+    sign_count = models.PositiveIntegerField(default=0)
+    label = models.CharField(max_length=80, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']

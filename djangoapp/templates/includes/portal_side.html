@@ -1,0 +1,21 @@
+{% comment %}Expects: portal_role (dept|exam), portal_title, portal_user, active{% endcomment %}
+<aside class="admin-side">
+  <div class="brand">
+    <strong>{% if portal_role == 'dept' %}Department{% else %}Exam Cell{% endif %}</strong>
+    <span>{{ portal_title }}</span>
+    <span style="opacity:.75;">{{ portal_user }}</span>
+  </div>
+  {% if portal_role == 'dept' %}
+    <a class="{% if active == 'dashboard' %}active{% endif %}" href="{% url 'dept_portal' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="{% if active == 'faculty' %}active{% endif %}" href="{% url 'dept_faculty' %}"><i class="bi bi-people"></i> Faculty page</a>
+    <a class="{% if active == 'roles' %}active{% endif %}" href="{% url 'dept_roles' %}"><i class="bi bi-person-badge"></i> Faculty roles</a>
+    <a class="{% if active == 'duties' %}active{% endif %}" href="{% url 'dept_duties' %}"><i class="bi bi-clipboard-check"></i> Assign duty</a>
+    <a class="{% if active == 'activities' %}active{% endif %}" href="{% url 'dept_activities' %}"><i class="bi bi-calendar-event"></i> Departmental activity</a>
+    <a class="{% if active == 'placements' %}active{% endif %}" href="{% url 'dept_placements' %}"><i class="bi bi-briefcase"></i> Placement activity</a>
+  {% else %}
+    <a class="{% if active == 'dashboard' %}active{% endif %}" href="{% url 'exam_portal' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="{% if active == 'duties' %}active{% endif %}" href="{% url 'exam_duties' %}"><i class="bi bi-clipboard-check"></i> Exam duties</a>
+    <a class="{% if active == 'notices' %}active{% endif %}" href="{% url 'exam_notices' %}"><i class="bi bi-megaphone"></i> Exam notices</a>
+  {% endif %}
+  <a href="{% url 'portal_logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</aside>

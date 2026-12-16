@@ -1,0 +1,47 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="admin-page admin-shell">
+  {% include 'includes/portal_side.html' %}
+
+  <section class="admin-main">
+    <h1>Exam notices</h1>
+    <p class="lead">Timetables, results and exam circulars published here appear on the public Notices page.</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="{% if 'error' in message.tags %}admin-alert{% else %}admin-success{% endif %}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="admin-panel">
+      <h2>Publish exam notice</h2>
+      <form method="POST" enctype="multipart/form-data" class="admin-form-grid">
+        {% csrf_token %}
+        <div class="full"><label for="title">Title</label><input id="title" type="text" name="title" required placeholder="e.g. Series Test 1 timetable"></div>
+        <div><label for="pdf_file">PDF (optional)</label><input id="pdf_file" type="file" name="pdf_file" accept=".pdf"></div>
+        <div><label for="apply_link">External link (optional)</label><input id="apply_link" type="url" name="apply_link" placeholder="https://..."></div>
+        <div class="full form-actions"><button class="admin-btn" type="submit">Publish notice</button></div>
+      </form>
+    </div>
+
+    <div class="admin-panel">
+      <h2>Published exam notices <small style="font-weight:500;color:#5c6b7a;">({{ notices|length }})</small></h2>
+      {% if notices %}
+        <div class="duty-list">
+          {% for n in notices %}
+            <div class="duty-item"><div><strong>{{ n.title }}</strong>
+              {% if n.pdf_file %}<div class="meta"><a href="{{ n.pdf_file.url }}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a></div>{% endif %}</div></div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="admin-empty">No exam notices yet.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

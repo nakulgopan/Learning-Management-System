@@ -99,13 +99,59 @@
     {% elif section == 'placement' %}
     <article id="placement" class="dept-panel">
       <div class="dept-panel-head"><h2>Placement</h2><p>{{ dept.name }}</p></div>
-      <div class="dept-panel-body"><p>{{ content.placement }}</p></div>
+      <div class="dept-panel-body">
+        <p>{{ content.placement }}</p>
+        {% if placements %}
+          <h3 style="margin:1.2rem 0 0.7rem;font-size:1.1rem;">Placement activities</h3>
+          <div style="display:grid;gap:0.8rem;">
+            {% for p in placements %}
+            <div style="border:1px solid #dfe7e2;border-left:4px solid #b8860b;border-radius:10px;padding:0.8rem 1rem;background:#fff;">
+              <div style="display:flex;flex-wrap:wrap;gap:0.4rem 0.9rem;align-items:baseline;">
+                <strong style="font-size:1.05rem;">{{ p.title }}</strong>
+                <span style="background:#fff3d6;color:#7a5600;border-radius:999px;padding:0.1rem 0.6rem;font-size:0.78rem;font-weight:600;">{{ p.get_kind_display }}</span>
+              </div>
+              <div style="color:#5c6b7a;font-size:0.88rem;margin-top:0.15rem;">
+                {% if p.company %}<i class="bi bi-building"></i> {{ p.company }}{% endif %}
+                {% if p.activity_date %}&nbsp; <i class="bi bi-calendar-event"></i> {{ p.activity_date|date:"d M Y" }}{% endif %}
+                {% if p.venue %}&nbsp; <i class="bi bi-geo-alt"></i> {{ p.venue }}{% endif %}
+              </div>
+              <div style="font-size:0.9rem;margin-top:0.3rem;">
+                {% if p.roles %}<span><b>Roles:</b> {{ p.roles }}</span>&nbsp; {% endif %}
+                {% if p.package %}<span><b>Package:</b> {{ p.package }}</span>&nbsp; {% endif %}
+                {% if p.students_selected is not None %}<span><b>Selected:</b> {{ p.students_selected }}</span>{% endif %}
+              </div>
+              {% if p.description %}<p style="margin:0.4rem 0 0;">{{ p.description }}</p>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
     </article>
 
     {% elif section == 'events' %}
     <article id="events" class="dept-panel">
       <div class="dept-panel-head"><h2>Events</h2><p>{{ dept.name }}</p></div>
-      <div class="dept-panel-body"><div class="dept-empty">Workshops, technical talks, and student activities will be listed here.</div></div>
+      <div class="dept-panel-body">
+        {% if activities %}
+          <div style="display:grid;gap:0.8rem;">
+            {% for a in activities %}
+            <div style="border:1px solid #dfe7e2;border-left:4px solid #17593b;border-radius:10px;padding:0.8rem 1rem;background:#fff;">
+              <div style="display:flex;flex-wrap:wrap;gap:0.4rem 0.9rem;align-items:baseline;">
+                <strong style="font-size:1.05rem;">{{ a.title }}</strong>
+                <span style="background:#e3f4ea;color:#17593b;border-radius:999px;padding:0.1rem 0.6rem;font-size:0.78rem;font-weight:600;">{{ a.get_category_display }}</span>
+              </div>
+              <div style="color:#5c6b7a;font-size:0.88rem;margin-top:0.15rem;">
+                {% if a.activity_date %}<i class="bi bi-calendar-event"></i> {{ a.activity_date|date:"d M Y" }}{% endif %}
+                {% if a.venue %}&nbsp; <i class="bi bi-geo-alt"></i> {{ a.venue }}{% endif %}
+              </div>
+              {% if a.description %}<p style="margin:0.4rem 0 0;">{{ a.description }}</p>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="dept-empty">Workshops, technical talks, and student activities will be listed here.</div>
+        {% endif %}
+      </div>
     </article>
     {% endif %}
   </div>

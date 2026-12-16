@@ -320,7 +320,8 @@ def faculty_secret(request):
             request.session['faculty_reg_ok'] = True
             return redirect('Faculty')
         messages.error(request, 'Invalid secret key. Ask the college office for the registration key.')
-    return render(request, 'facultysecret.html')
+    from djangoapp.biometric import bio_available
+    return render(request, 'facultysecret.html', {'bio_available': bio_available()})
 
 
 def Faculty(request):
@@ -624,9 +625,13 @@ def facultydashboard(request):
            return redirect('faclogin')
        profile_picture= user.images.url if user.images else None
        current_user = user.f_fname
+       from djangoapp.portal_views import duties_for_faculty
+       # Roles can be changed by the admin / department office at any time.
+       request.session['f_special'] = getattr(user, 'special_responsibility', 'None') or 'None'
        context= {
            'current_user':current_user,
-           'profile_picture':profile_picture
+           'profile_picture':profile_picture,
+           'duties': duties_for_faculty(user.f_email),
        }
        return render(request,'facultydashboard.html',context)
     else:
@@ -771,10 +776,11 @@ def application(request):
     app = application_form.objects.filter(university_no=user.univ_no)
     profile_picture = user.picture.url if user.picture else None
     current_user = user.s_fname
-    tutors = faculty_login.objects.filter(role='Tutor')
-    hods = faculty_login.objects.filter(role='HOD')
-    principals = faculty_login.objects.filter(role='Principal')
-    print(tutors)
+    # Roles come from "Faculty roles" (admin / department office); tutors and HoD are the student's own branch.
+    approved = faculty_login.objects.filter(approval_status='approved')
+    tutors = approved.filter(special_responsibility='Tutor', f_branch=user.s_branch)
+    hods = approved.filter(special_responsibility='HoD', f_branch=user.s_branch)
+    principals = approved.filter(special_responsibility='Principal')
 
 
     context = {
@@ -1409,9 +1415,14 @@ def admin_registrations(request):
     })
 
 
-def admin_login(request):
+def admin_login_form(request):
+    """College admin username / password form (reached from the /admin/ chooser)."""
     if _admin_required(request):
         return redirect('admin_dashboard')
+    from djangoapp.portal_views import key_gate, KEY_FLAG
+    gate = key_gate(request)
+    if gate:
+        return gate
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
@@ -1421,6 +1432,7 @@ def admin_login(request):
         ):
             request.session['is_college_admin'] = True
             request.session['admin_username'] = username
+            request.session.pop(KEY_FLAG, None)
             return redirect('admin_dashboard')
         messages.error(request, 'Invalid admin username or password.')
     return render(request, 'admin_login.html')
@@ -1515,6 +1527,12 @@ def department_detail(request, slug, section='overview'):
         ctx['staff'] = _dept_staff_with_leaders(model, dept['code'])
     elif section == 'programmes':
         _ensure_programmes()
+    elif section == 'events':
+        from djangoapp.models import DeptActivity
+        ctx['activities'] = DeptActivity.objects.filter(dept_code=dept['code'])
+    elif section == 'placement':
+        from djangoapp.models import PlacementActivity
+        ctx['placements'] = PlacementActivity.objects.filter(dept_code=dept['code'])
     return render(request, 'department_detail.html', ctx)
 
 
@@ -1699,20 +1717,39 @@ def _faculty_page_url(code):
 
 
 def admin_dept_faculty(request):
-    """Add/list faculty profiles shown on department public pages."""
-    if not _admin_required(request):
-        return redirect('admin_login')
+    """Add/list faculty profiles shown on department public pages.
 
-    selected = request.GET.get('dept', 'CSE').upper()
+    The college admin can edit any department (/admin/dept-faculty/); a department login
+    can edit only its own department (/portal/department/faculty/).
+    """
+    from djangoapp.portal_views import current_portal
+    portal = request.path.startswith('/portal/')
+    if portal:
+        acc = current_portal(request, 'dept')
+        if not acc:
+            return redirect('admin_login')
+        locked = acc.dept_code if acc.dept_code in DEPT_FACULTY_MODELS else None
+        if not locked:
+            return redirect('dept_portal')
+        back_url = lambda d: '/portal/department/faculty/'
+        fail_url = '/portal/department/faculty/'
+    else:
+        if not _admin_required(request):
+            return redirect('admin_login')
+        locked = None
+        back_url = lambda d: f'/admin/dept-faculty/?dept={d}'
+        fail_url = '/admin/dept-faculty/'
+
+    selected = locked or request.GET.get('dept', 'CSE').upper()
     if selected not in DEPT_FACULTY_MODELS:
         selected = 'CSE'
 
     if request.method == 'POST':
         action = request.POST.get('action', 'add')
-        dept = (request.POST.get('dept') or selected).upper()
+        dept = locked or (request.POST.get('dept') or selected).upper()
         if dept not in DEPT_FACULTY_MODELS:
             messages.error(request, 'Invalid department.')
-            return redirect('admin_dept_faculty')
+            return redirect(fail_url)
 
         model = DEPT_FACULTY_MODELS[dept][1]
 
@@ -1720,7 +1757,7 @@ def admin_dept_faculty(request):
             pk = request.POST.get('staff_id')
             model.objects.filter(pk=pk).delete()
             messages.success(request, 'Department faculty removed.')
-            return redirect(f'/admin/dept-faculty/?dept={dept}')
+            return redirect(back_url(dept))
 
         from djangoapp import education as edu
         detail_keys = ('subjects_taught', 'journals')
@@ -1743,7 +1780,7 @@ def admin_dept_faculty(request):
                     entry.images = request.FILES['images']
                 entry.save()
                 messages.success(request, f'Updated {entry.Name}.')
-            return redirect(f'/admin/dept-faculty/?dept={dept}')
+            return redirect(back_url(dept))
 
         faculty_pk = (request.POST.get('faculty_id') or '').strip()
         name = (request.POST.get('Name') or '').strip()
@@ -1809,7 +1846,7 @@ def admin_dept_faculty(request):
                 request,
                 f'Added to {DEPT_FACULTY_MODELS[dept][0]} faculty page.',
             )
-        return redirect(f'/admin/dept-faculty/?dept={dept}')
+        return redirect(back_url(dept))
 
     label, model = DEPT_FACULTY_MODELS[selected]
     branch_map = {code: b for code, b in DEPT_BRANCH_CODES.items() if b}
@@ -1824,6 +1861,8 @@ def admin_dept_faculty(request):
         portal_faculty = portal_faculty.none()
 
     return render(request, 'admin_dept_faculty.html', {
+        'portal_mode': portal, 'portal_role': 'dept' if portal else '',
+        'portal_title': label, 'portal_user': request.session.get('portal_user', ''),
         'admin_username': request.session.get('admin_username', 'Admin'),
         'departments': DEPT_FACULTY_MODELS,
         'selected_dept': selected,

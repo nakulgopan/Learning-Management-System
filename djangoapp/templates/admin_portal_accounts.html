@@ -1,0 +1,60 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+  .acc-input { min-width:150px; height:38px; padding:0 0.6rem; border:1px solid var(--ad-line); border-radius:8px; font:inherit; box-sizing:border-box; }
+</style>
+
+<div class="admin-page admin-shell">
+  {% include 'includes/admin_side.html' with admin_username=admin_username active='logins' %}
+
+  <section class="admin-main">
+    <h1>Department &amp; Exam Cell logins</h1>
+    <p class="lead">Create the username and password for each department office and the Exam Cell. They sign in from the <strong>/admin/</strong> page ("Department login" / "Exam Cell login").</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="{% if 'error' in message.tags %}admin-alert{% else %}admin-success{% endif %}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="admin-stats">
+      <div class="admin-stat"><div class="label">Logins created</div><div class="value">{{ configured }} / {{ total }}</div></div>
+    </div>
+
+    <div class="admin-panel">
+      <h2>Logins</h2>
+      <div style="padding:0.8rem 1rem 0.5rem;color:#5c6b7a;">Leave the password blank to generate one (it is shown once after saving). Passwords are stored encrypted, so they cannot be viewed later - set a new one if forgotten.</div>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead><tr><th>Login for</th><th>Status</th><th>Username</th><th>New password</th><th></th></tr></thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td>
+                <form id="acc-{{ forloop.counter }}" method="POST">
+                  {% csrf_token %}
+                  <input type="hidden" name="role" value="{{ r.role }}">
+                  <input type="hidden" name="dept_code" value="{{ r.code }}">
+                </form>
+                <strong>{{ r.label }}</strong><br><a href="{{ r.login_url }}" target="_blank" style="font-size:0.8rem;">{{ r.login_url }}</a>
+              </td>
+              <td>{% if r.acc %}<span class="pill">Created</span>{% else %}<span class="pill warn">Not created</span>{% endif %}</td>
+              <td><input class="acc-input" form="acc-{{ forloop.counter }}" type="text" name="username" value="{% if r.acc %}{{ r.acc.username }}{% else %}{{ r.suggest }}{% endif %}" required></td>
+              <td><input class="acc-input" form="acc-{{ forloop.counter }}" type="text" name="password" autocomplete="new-password" placeholder="{% if r.acc %}leave blank to keep{% else %}blank = generate{% endif %}"></td>
+              <td style="white-space:nowrap;">
+                <button class="admin-btn" form="acc-{{ forloop.counter }}" type="submit" name="action" value="save">{% if r.acc %}Update{% else %}Create{% endif %}</button>
+                {% if r.acc %}<button class="admin-btn admin-btn-danger" form="acc-{{ forloop.counter }}" type="submit" name="action" value="delete" formnovalidate onclick="return confirm('Remove this login?');">Remove</button>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -97,3 +97,6 @@ COLLEGE_EMAIL_DOMAIN = 'geckdr.ac.in'
 FACULTY_REGISTER_SECRET = os.environ.get('FACULTY_REGISTER_SECRET', 'GEC-FACULTY-2026')
 COLLEGE_INFO_EMAIL = 'info@geckdr.ac.in'
 COLLEGE_PRINCIPAL_EMAIL = 'principal@geckdr.ac.in'
+
+# Secret key asked before the Admin / Department / Exam Cell login forms (used only until it is regenerated).
+PORTAL_LOGIN_DEFAULT_KEY = os.environ.get('PORTAL_LOGIN_DEFAULT_KEY', 'GEC-LOGIN-2026')

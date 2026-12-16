@@ -1,0 +1,77 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="admin-page admin-shell">
+  {% include 'includes/portal_side.html' %}
+
+  <section class="admin-main">
+    <h1>{{ page_title }}</h1>
+    <p class="lead">{{ lead }}</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="{% if 'error' in message.tags %}admin-alert{% else %}admin-success{% endif %}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="admin-panel">
+      <h2>New duty</h2>
+      <form method="POST" class="admin-form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add">
+        <div class="full">
+          <label for="faculty_id">Faculty</label>
+          <select id="faculty_id" name="faculty_id">
+            <option value="">{% if accounts %}Select a faculty member{% else %}No registered faculty yet - type a name below{% endif %}</option>
+            {% for a in accounts %}<option value="{{ a.pk }}">{{ a.name }}{% if a.meta %} - {{ a.meta }}{% endif %}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="full">
+          <label for="faculty_name">...or type a name (if not in the list)</label>
+          <input id="faculty_name" type="text" name="faculty_name" placeholder="e.g. Dr. Name Surname">
+        </div>
+        <div class="full">
+          <label for="title">Duty</label>
+          <input id="title" type="text" name="title" required placeholder="{% if scope == 'exam' %}e.g. Invigilation - Series Test 1{% else %}e.g. Lab in-charge, NBA coordinator, Timetable committee{% endif %}">
+        </div>
+        <div><label for="duty_date">Date</label><input id="duty_date" type="date" name="duty_date"></div>
+        <div><label for="venue">Venue / Hall</label><input id="venue" type="text" name="venue" placeholder="e.g. Seminar Hall"></div>
+        <div class="full"><label for="details">Details (optional)</label><textarea id="details" name="details" rows="2"></textarea></div>
+        <div class="full form-actions"><button class="admin-btn" type="submit">Assign duty</button></div>
+      </form>
+    </div>
+
+    <div class="admin-panel">
+      <h2>Assigned duties <small style="font-weight:500;color:#5c6b7a;">({{ duties|length }})</small></h2>
+      {% if duties %}
+        <div class="duty-list">
+          {% for d in duties %}
+            <div class="duty-item">
+              <div>
+                <strong>{{ d.title }}</strong> <span class="pill">{{ d.faculty_name }}</span>
+                {% if not d.faculty_email %}<span class="pill warn">no login linked</span>{% endif %}
+                <div class="meta">
+                  {% if d.duty_date %}{{ d.duty_date|date:"d M Y" }}{% endif %}{% if d.venue %} &middot; {{ d.venue }}{% endif %}
+                </div>
+                {% if d.details %}<div style="margin-top:0.25rem;">{{ d.details }}</div>{% endif %}
+              </div>
+              <form method="POST" onsubmit="return confirm('Remove this duty?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="duty_id" value="{{ d.pk }}">
+                <button class="admin-btn admin-btn-danger" type="submit">Remove</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="admin-empty">No duties assigned yet.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

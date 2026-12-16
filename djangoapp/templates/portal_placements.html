@@ -1,0 +1,81 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=4">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="admin-page admin-shell">
+  {% include 'includes/portal_side.html' %}
+
+  <section class="admin-main">
+    <h1>Placement activity</h1>
+    <p class="lead">Drives, training and selections added here appear on your department's public Placement page.</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="{% if 'error' in message.tags %}admin-alert{% else %}admin-success{% endif %}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="admin-panel">
+      <h2>Add placement activity</h2>
+      <form method="POST" class="admin-form-grid">
+        {% csrf_token %}
+        <div class="full"><label for="title">Title</label><input id="title" type="text" name="title" required placeholder="e.g. TCS Campus Drive 2026"></div>
+        <div>
+          <label for="kind">Type</label>
+          <select id="kind" name="kind">
+            {% for key, label in kinds %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div><label for="company">Company</label><input id="company" type="text" name="company" placeholder="e.g. TCS"></div>
+        <div><label for="activity_date">Date</label><input id="activity_date" type="date" name="activity_date"></div>
+        <div><label for="venue">Venue</label><input id="venue" type="text" name="venue" placeholder="e.g. Placement cell"></div>
+        <div><label for="roles">Roles offered</label><input id="roles" type="text" name="roles" placeholder="e.g. Software Engineer"></div>
+        <div><label for="package">Package</label><input id="package" type="text" name="package" placeholder="e.g. 4.5 LPA"></div>
+        <div><label for="students_selected">Students selected</label><input id="students_selected" type="number" min="0" name="students_selected"></div>
+        <div class="full"><label for="description">Details</label><textarea id="description" name="description" rows="3"></textarea></div>
+        <div class="full form-actions">
+          <button class="admin-btn" type="submit">Publish</button>
+          <a class="admin-btn" style="background:#5c6b7a;" target="_blank" href="{{ public_url }}">View Placement page</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="admin-panel">
+      <h2>Published <small style="font-weight:500;color:#5c6b7a;">({{ placements|length }})</small></h2>
+      {% if placements %}
+        <div class="duty-list">
+          {% for p in placements %}
+            <div class="duty-item">
+              <div>
+                <strong>{{ p.title }}</strong> <span class="pill">{{ p.get_kind_display }}</span>
+                <div class="meta">
+                  {% if p.company %}{{ p.company }}{% endif %}
+                  {% if p.activity_date %} &middot; {{ p.activity_date|date:"d M Y" }}{% endif %}
+                  {% if p.venue %} &middot; {{ p.venue }}{% endif %}
+                </div>
+                <div class="meta">
+                  {% if p.roles %}Roles: {{ p.roles }}{% endif %}
+                  {% if p.package %} &middot; Package: {{ p.package }}{% endif %}
+                  {% if p.students_selected is not None %} &middot; Selected: {{ p.students_selected }}{% endif %}
+                </div>
+                {% if p.description %}<div style="margin-top:0.25rem;">{{ p.description }}</div>{% endif %}
+              </div>
+              <form method="POST" onsubmit="return confirm('Remove this placement activity?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="placement_id" value="{{ p.pk }}">
+                <button class="admin-btn admin-btn-danger" type="submit">Remove</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="admin-empty">No placement activities yet.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
