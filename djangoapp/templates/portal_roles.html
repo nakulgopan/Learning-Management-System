@@ -1,13 +1,17 @@
-{% extends 'index.html' %}
+﻿{% extends 'index.html' %}
 {% load static %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=9">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 <style>
-  .role-select { height: 38px; padding: 0 0.6rem; border: 1px solid var(--ad-line); border-radius: 8px; font: inherit; background: #fff; min-width: 190px; }
-  .role-form { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .role-select { height: 36px; padding: 0 0.6rem; border: 1px solid var(--ad-line); border-radius: 8px; font: inherit; background: #fff; min-width: 190px; }
+  .role-form { display: grid; gap: 0.55rem; min-width: 300px; }
+  .role-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.35rem 0.9rem; }
+  .role-checks label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; font-weight: 500; cursor: pointer; }
+  .role-extra { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
   .role-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 1rem; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 </style>
 
 <div class="admin-page admin-shell">
@@ -21,9 +25,9 @@
     <h1>Faculty roles</h1>
     <p class="lead">
       {% if portal_mode %}
-        Assign Tutor, HoD, Timetable Coordinator or Exam Cell Coordinator to the faculty of your department. Roles take effect immediately (the faculty member sees them on their dashboard).
+        Tick one or more roles for each faculty member of your department (Tutor, HoD, Timetable Coordinator, Exam Cell Coordinator). For Tutor choose the batch (admission year, e.g. 2023 - 2027) the tutor looks after; each batch has one tutor. Roles the college admin gave (such as Principal or Dean) stay as they are. Changes take effect immediately.
       {% else %}
-        Assign any role - HoD, Principal, Tutor, Exam Cell Coordinator, Timetable Coordinator and more - to approved faculty. There is one Principal for the college and one HoD per department; assigning a new one replaces the old.
+        Tick one or more roles for each approved faculty member. There is one Principal for the college, one HoD per department, one Tutor per department batch and one Dean per category (UG, PG, Ph.D.); handing one of these to someone else takes that role away from the previous holder only - their other roles stay.
       {% endif %}
     </p>
 
@@ -50,27 +54,40 @@
       {% if rows %}
       <div style="overflow-x:auto;">
         <table class="admin-table">
-          <thead><tr><th>Faculty</th>{% if not portal_mode %}<th>Department</th>{% endif %}<th>Designation</th><th>Current role</th><th>Assign role</th></tr></thead>
+          <thead><tr><th>Faculty</th>{% if not portal_mode %}<th>Department</th>{% endif %}<th>Designation</th><th>Current roles</th><th>Assign roles</th></tr></thead>
           <tbody>
             {% for r in rows %}
             <tr>
               <td><strong>{{ r.name }}</strong><br><span style="color:#5c6b7a;font-size:0.8rem;">{{ r.faculty_id }}</span></td>
               {% if not portal_mode %}<td>{{ r.dept }}</td>{% endif %}
               <td>{{ r.designation|default:"-" }}</td>
-              <td>{% if r.current == 'None' %}<span style="color:#5c6b7a;">-</span>{% else %}<span class="pill">{{ r.current }}</span>{% endif %}</td>
               <td>
-                {% if r.locked %}
-                  <span class="pill warn">Only the college admin can change this role</span>
-                {% else %}
+                {% if r.role_labels %}
+                  <div class="pill-list">{% for label in r.role_labels %}<span class="pill">{{ label }}</span>{% endfor %}</div>
+                {% else %}<span style="color:#5c6b7a;">-</span>{% endif %}
+              </td>
+              <td>
                 <form method="POST" class="role-form">
                   {% csrf_token %}
                   <input type="hidden" name="faculty_id" value="{{ r.pk }}">
-                  <select class="role-select" name="role">
-                    {% for role in roles %}<option value="{{ role }}" {% if role == r.current %}selected{% endif %}>{% if role == 'None' %}No special role{% else %}{{ role }}{% endif %}</option>{% endfor %}
-                  </select>
-                  <button class="admin-btn" type="submit">Save</button>
+                  <div class="role-checks">
+                    {% for role in roles %}{% if role != 'None' %}
+                      <label><input type="checkbox" name="roles" value="{{ role }}" {% if role in r.roles %}checked{% endif %}> {{ role }}</label>
+                    {% endif %}{% endfor %}
+                  </div>
+                  {% if r.fixed_labels %}
+                    <span class="pill warn">Set by the college admin: {{ r.fixed_labels|join:", " }}</span>
+                  {% endif %}
+                  <div class="role-extra">
+                    <select class="role-select batch-select" name="batch" title="Batch (admission year - course end)" {% if 'Tutor' not in r.roles %}hidden{% endif %}>
+                      {% for value, text in batch_options %}<option value="{{ value }}" {% if r.batch == value or not r.batch and value == default_batch %}selected{% endif %}>Tutor of {{ text }} batch</option>{% endfor %}
+                    </select>
+                    <select class="role-select dean-select" name="dean_category" title="Dean category" {% if 'Dean' not in r.roles %}hidden{% endif %}>
+                      {% for value, text in dean_categories %}<option value="{{ value }}" {% if r.dean_category == value %}selected{% endif %}>Dean - {{ text }}</option>{% endfor %}
+                    </select>
+                    <button class="admin-btn" type="submit">Save roles</button>
+                  </div>
                 </form>
-                {% endif %}
               </td>
             </tr>
             {% endfor %}
@@ -83,4 +100,15 @@
     </div>
   </section>
 </div>
+<script>
+  document.querySelectorAll(".role-form").forEach(function (f) {
+    var tutor = f.querySelector("input[value=Tutor]"), dean = f.querySelector("input[value=Dean]");
+    var batch = f.querySelector(".batch-select"), deanSel = f.querySelector(".dean-select");
+    function sync() {
+      if (batch) batch.hidden = !(tutor && tutor.checked);
+      if (deanSel) deanSel.hidden = !(dean && dean.checked);
+    }
+    f.addEventListener("change", sync); sync();
+  });
+</script>
 {% endblock %}

@@ -1,4 +1,4 @@
-{% extends 'index.html' %}
+﻿{% extends 'index.html' %}
 {% load static %}
 
 {% block content %}
@@ -47,9 +47,9 @@
             {% for f in candidates %}
               <option value="{{ f.pk }}"
                 data-name="{% if f.title and f.title != 'Select' %}{{ f.title }} {% endif %}{{ f.f_fname }} {{ f.f_lname }}"
-                data-designation="{% if f.special_responsibility == 'Principal' %}Principal{% elif f.special_responsibility == 'HoD' %}Head of Department{% elif f.role != 'Select' %}{{ f.role }}{% endif %}{% if f.qualification != 'Select' %} · {{ f.qualification }}{% endif %}">
+                data-designation="{% if f.is_principal %}Principal{% elif f.is_hod %}Head of Department{% elif f.role != 'Select' %}{{ f.role }}{% endif %}{% if f.qualification != 'Select' %} · {{ f.qualification }}{% endif %}">
                 {% if f.title and f.title != 'Select' %}{{ f.title }} {% endif %}{{ f.f_fname }} {{ f.f_lname }}
-                ({% if f.special_responsibility != 'None' %}{{ f.special_responsibility }}{% else %}{{ f.role }}{% endif %} · {{ f.f_branch }})
+                ({% if f.roles_text %}{{ f.roles_text }}{% else %}{{ f.role }}{% endif %} · {{ f.f_branch }})
               </option>
             {% endfor %}
           </select>
@@ -118,3 +118,4 @@
 })();
 </script>
 {% endblock %}
+

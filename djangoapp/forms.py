@@ -86,6 +86,12 @@ APPROVAL_FIELDS = [
 
 
 class FacultyForm(forms.ModelForm):
+    extra_roles = forms.MultipleChoiceField(
+        required=False, label='Additional roles', widget=forms.CheckboxSelectMultiple,
+        choices=[(r, r) for r in (
+            'Tutor', 'HoD', 'Principal', 'Vice Principal', 'Dean', 'IQAC Coordinator',
+            'Placement Officer', 'Exam Cell Coordinator', 'Timetable Coordinator')],
+    )
     f_password = forms.CharField(
         widget=forms.PasswordInput(attrs={
             'placeholder': 'Create a password',
@@ -116,6 +122,8 @@ class FacultyForm(forms.ModelForm):
             'experience': forms.TextInput(attrs={'placeholder': 'e.g. 5 years'}),
             'role': forms.Select(),
             'special_responsibility': forms.Select(),
+            'tutor_batch': forms.Select(),
+            'dean_category': forms.Select(),
             'f_username': forms.TextInput(attrs={
                 'placeholder': 'Username',
                 'autocomplete': 'username',
@@ -133,6 +141,21 @@ class FacultyForm(forms.ModelForm):
         if 'Faculty_id' in self.fields:
             self.fields['Faculty_id'].disabled = True
             self.fields['Faculty_id'].required = False
+        if 'extra_roles' in self.fields and self.instance and self.instance.pk:
+            self.initial['extra_roles'] = [r for r in (self.instance.extra_roles or '').split(',') if r]
+        if 'tutor_batch' in self.fields:
+            from djangoapp import batches
+            self.fields['tutor_batch'].required = False
+            choices = [('', 'Select batch')] + [(v, f'{t} batch') for v, t in batches.options()]
+            # keep an older batch selectable if this tutor already has one
+            have = getattr(self.instance, 'tutor_batch', '')
+            if have and have not in dict(choices):
+                choices.append((have, f'{batches.label(have)} batch'))
+            self.fields['tutor_batch'].widget.choices = choices
+        if 'dean_category' in self.fields:
+            from djangoapp import batches
+            self.fields['dean_category'].required = False
+            self.fields['dean_category'].widget.choices = [('', 'Select category')] + list(batches.DEAN_CATEGORIES)
         if self.include_education:
             from djangoapp import education
             current = education.parse(getattr(self.instance, 'education', ''))
@@ -188,6 +211,29 @@ class FacultyForm(forms.ModelForm):
             raise forms.ValidationError('Please select a role.')
         return value
 
+    def clean(self):
+        data = super().clean()
+        if 'extra_roles' in self.fields:
+            from djangoapp import roles as rolelib
+            all_roles = rolelib.ordered([data.get('special_responsibility')] + list(data.get('extra_roles') or []))
+            data['special_responsibility'] = all_roles[0] if all_roles else 'None'
+            data['extra_roles'] = ','.join(all_roles[1:])
+        else:
+            all_roles = [data.get('special_responsibility')]
+        if 'tutor_batch' in self.fields:
+            if 'Tutor' in all_roles:
+                if not data.get('tutor_batch'):
+                    self.add_error('tutor_batch', 'Choose the batch this tutor looks after.')
+            else:
+                data['tutor_batch'] = ''
+        if 'dean_category' in self.fields:
+            if 'Dean' in all_roles:
+                if not data.get('dean_category'):
+                    self.add_error('dean_category', 'Choose the Dean category: UG, PG or Ph.D.')
+            else:
+                data['dean_category'] = ''
+        return data
+
     def clean_f_branch(self):
         value = self.cleaned_data.get('f_branch')
         if value in (None, '', 'Select'):
@@ -198,11 +244,12 @@ class FacultyRegistrationForm(FacultyForm):
     """Public registration: Faculty ID and username are generated, never typed."""
 
     include_education = False
+    extra_roles = None   # remove the declared field (roles beyond the first are given by the admin / department)
 
     class Meta(FacultyForm.Meta):
         fields = '__all__'
         exclude = ['Faculty_id', 'f_username'] + APPROVAL_FIELDS + [
-            'subjects_taught', 'journals',
+            'subjects_taught', 'journals', 'tutor_batch', 'dean_category', 'extra_roles',
         ]
 
 

@@ -1,9 +1,8 @@
-{% extends 'index.html' %}
+﻿{% extends 'index.html' %}
 {% load static %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=4">
-<link rel="stylesheet" href="{% static 'my_apps/css/auth-register.css' %}">
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=9">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
 <div class="admin-page admin-shell">
@@ -11,7 +10,7 @@
 
   <section class="admin-main">
     <h1>Edit faculty</h1>
-    <p class="lead">{{ faculty.f_fname }} {{ faculty.f_lname }} · {{ faculty.display_id }}</p>
+    <p class="lead">{{ faculty.f_fname }} {{ faculty.f_lname }} &middot; {{ faculty.display_id }}</p>
 
     {% if messages %}
       {% for message in messages %}
@@ -20,63 +19,123 @@
     {% endif %}
 
     <div class="admin-panel">
-      <form method="POST" enctype="multipart/form-data" class="auth-reg-form" style="padding:1.25rem;">
+      <form method="POST" enctype="multipart/form-data" class="ef-form">
         {% csrf_token %}
 
-        <section class="auth-reg-section">
-          <h2 class="auth-reg-section-title">Personal</h2>
-          <div class="auth-reg-grid">
-            <div class="auth-reg-field"><label>Title</label>{{ form.title }}{% if form.title.errors %}<small style="color:#b42318;">{{ form.title.errors|striptags }}</small>{% endif %}</div>
-            <div class="auth-reg-field"><label>First name</label>{{ form.f_fname }}</div>
-            <div class="auth-reg-field"><label>Last name</label>{{ form.f_lname }}</div>
-            <div class="auth-reg-field"><label>Date of birth</label>{{ form.f_Dob }}</div>
-            <div class="auth-reg-field"><label>Email</label>{{ form.f_email }}{% if form.f_email.errors %}<small style="color:#b42318;">{{ form.f_email.errors|striptags }}</small>{% endif %}</div>
-            <div class="auth-reg-field"><label>Phone</label>{{ form.f_phone }}</div>
-            <div class="auth-reg-field"><label>Qualification</label>{{ form.qualification }}</div>
-            <div class="auth-reg-field"><label>Experience</label>{{ form.experience }}</div>
-            <div class="auth-reg-field full"><label>Profile picture</label>{{ form.images }}</div>
-          </div>
-        </section>
-
-        <section class="auth-reg-section">
-          <h2 class="auth-reg-section-title">Employment</h2>
-          <div class="auth-reg-grid">
-            <div class="auth-reg-field"><label>Branch</label>{{ form.f_branch }}</div>
-            <div class="auth-reg-field"><label>Faculty ID</label>{{ form.Faculty_id }}{% if form.Faculty_id.errors %}<small style="color:#b42318;">{{ form.Faculty_id.errors|striptags }}</small>{% endif %}</div>
-            <div class="auth-reg-field"><label>Employment</label>{{ form.employment }}</div>
-            <div class="auth-reg-field"><label>Join date</label>{{ form.join_date }}</div>
-            <div class="auth-reg-field"><label>Role</label>{{ form.role }}</div>
-            <div class="auth-reg-field"><label>Special responsibility</label>{{ form.special_responsibility }}</div>
-          </div>
-        </section>
-
-        <section class="auth-reg-section">
-          <h2 class="auth-reg-section-title">Profile details (shown when the photo is clicked on the faculty page)</h2>
-          <div class="auth-reg-grid">
-            <div class="auth-reg-field full"><label>Education</label>{% include 'includes/education_inputs.html' with rows=faculty.education_form_rows %}</div>
-            <div class="auth-reg-field full"><label>Subjects teaching</label>{{ form.subjects_taught }}</div>
-            <div class="auth-reg-field full"><label>Journals</label>{{ form.journals }}</div>
-          </div>
-        </section>
-
-        <section class="auth-reg-section">
-          <h2 class="auth-reg-section-title">Account</h2>
-          <div class="auth-reg-grid">
-            <div class="auth-reg-field"><label>Username</label>{{ form.f_username }}</div>
-            <div class="auth-reg-field"><label>Password</label>{{ form.f_password }}</div>
-          </div>
-        </section>
-
         {% if form.non_field_errors %}
-          <div class="admin-alert">{{ form.non_field_errors }}</div>
+          <div class="admin-alert">{{ form.non_field_errors|striptags }}</div>
         {% endif %}
 
-        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-          <button class="admin-btn" type="submit">Save changes</button>
+        <section class="ef-section">
+          <h2 class="ef-title"><i class="bi bi-person"></i> Personal</h2>
+          <div class="ef-grid">
+            <div class="ef-field"><label for="{{ form.title.id_for_label }}">Title</label>{{ form.title }}{% if form.title.errors %}<small class="err">{{ form.title.errors|striptags }}</small>{% endif %}</div>
+            <div class="ef-field"><label for="{{ form.f_fname.id_for_label }}">First name</label>{{ form.f_fname }}{% if form.f_fname.errors %}<small class="err">{{ form.f_fname.errors|striptags }}</small>{% endif %}</div>
+            <div class="ef-field"><label for="{{ form.f_lname.id_for_label }}">Last name</label>{{ form.f_lname }}{% if form.f_lname.errors %}<small class="err">{{ form.f_lname.errors|striptags }}</small>{% endif %}</div>
+            <div class="ef-field"><label for="{{ form.f_Dob.id_for_label }}">Date of birth</label>{{ form.f_Dob }}{% if form.f_Dob.errors %}<small class="err">{{ form.f_Dob.errors|striptags }}</small>{% endif %}</div>
+            <div class="ef-field"><label for="{{ form.f_email.id_for_label }}">Email</label>{{ form.f_email }}{% if form.f_email.errors %}<small class="err">{{ form.f_email.errors|striptags }}</small>{% endif %}</div>
+            <div class="ef-field"><label for="{{ form.f_phone.id_for_label }}">Phone</label>{{ form.f_phone }}{% if form.f_phone.errors %}<small class="err">{{ form.f_phone.errors|striptags }}</small>{% endif %}</div>
+            <div class="ef-field"><label for="{{ form.qualification.id_for_label }}">Qualification</label>{{ form.qualification }}</div>
+            <div class="ef-field"><label for="{{ form.experience.id_for_label }}">Experience</label>{{ form.experience }}</div>
+            <div class="ef-field full">
+              <label for="id_images">Profile picture</label>
+              <div class="ef-photo">
+                {% if faculty.images %}
+                  <img id="ef-preview" src="{{ faculty.images.url }}" alt="Current photo">
+                {% else %}
+                  <span class="ph" id="ef-ph"><i class="bi bi-person"></i></span>
+                  <img id="ef-preview" alt="New photo" style="display:none;">
+                {% endif %}
+                <div class="ctl">
+                  <span class="name">{% if faculty.images %}{{ faculty.images.name }}{% else %}No photo uploaded{% endif %}</span>
+                  <input id="id_images" type="file" name="images" accept="image/*">
+                  {% if faculty.images %}
+                    <label class="clear"><input type="checkbox" name="images-clear" id="images-clear"> Remove current photo</label>
+                  {% endif %}
+                </div>
+              </div>
+              {% if form.images.errors %}<small class="err">{{ form.images.errors|striptags }}</small>{% endif %}
+            </div>
+          </div>
+        </section>
+
+        <section class="ef-section">
+          <h2 class="ef-title"><i class="bi bi-briefcase"></i> Employment</h2>
+          <div class="ef-grid">
+            <div class="ef-field"><label for="{{ form.f_branch.id_for_label }}">Branch</label>{{ form.f_branch }}</div>
+            <div class="ef-field"><label for="{{ form.Faculty_id.id_for_label }}">Faculty ID</label>{{ form.Faculty_id }}{% if form.Faculty_id.errors %}<small class="err">{{ form.Faculty_id.errors|striptags }}</small>{% endif %}</div>
+            <div class="ef-field"><label for="{{ form.employment.id_for_label }}">Employment</label>{{ form.employment }}</div>
+            <div class="ef-field"><label for="{{ form.join_date.id_for_label }}">Join date</label>{{ form.join_date }}</div>
+            <div class="ef-field"><label for="{{ form.role.id_for_label }}">Role</label>{{ form.role }}</div>
+            <div class="ef-field"><label for="{{ form.special_responsibility.id_for_label }}">Main role (special responsibility)</label>{{ form.special_responsibility }}</div>
+            <div class="ef-field full"><label>Additional roles <small style="font-weight:500;color:#5c6b7a;">(tick any others this person also holds)</small></label><div class="ef-checks" id="ef-extra-roles">{{ form.extra_roles }}</div></div>
+            <div class="ef-field" id="ef-dean-wrap">
+              <label for="{{ form.dean_category.id_for_label }}">Dean of (UG / PG / Ph.D.)</label>{{ form.dean_category }}
+              {% if form.dean_category.errors %}<small class="err">{{ form.dean_category.errors|striptags }}</small>{% endif %}
+            </div>
+            <div class="ef-field" id="ef-batch-wrap">
+              <label for="{{ form.tutor_batch.id_for_label }}">Tutor of batch (admission year &ndash; course end)</label>{{ form.tutor_batch }}
+              {% if form.tutor_batch.errors %}<small class="err">{{ form.tutor_batch.errors|striptags }}</small>{% endif %}
+            </div>
+          </div>
+        </section>
+
+        <section class="ef-section">
+          <h2 class="ef-title"><i class="bi bi-mortarboard"></i> Profile details <small>&nbsp;shown when the photo is clicked on the faculty page</small></h2>
+          <div class="ef-grid">
+            <div class="ef-field full"><label>Education</label><div class="ef-edu">{% include 'includes/education_inputs.html' with rows=faculty.education_form_rows %}</div></div>
+            <div class="ef-field full"><label for="{{ form.subjects_taught.id_for_label }}">Subjects teaching</label>{{ form.subjects_taught }}</div>
+            <div class="ef-field full"><label for="{{ form.journals.id_for_label }}">Journals</label>{{ form.journals }}</div>
+          </div>
+        </section>
+
+        <section class="ef-section">
+          <h2 class="ef-title"><i class="bi bi-shield-lock"></i> Account</h2>
+          <div class="ef-grid">
+            <div class="ef-field"><label for="{{ form.f_username.id_for_label }}">Username</label>{{ form.f_username }}</div>
+            <div class="ef-field"><label for="{{ form.f_password.id_for_label }}">Password</label>{{ form.f_password }}</div>
+          </div>
+        </section>
+
+        <div class="ef-actions">
+          <button class="admin-btn" type="submit"><i class="bi bi-check2"></i> Save changes</button>
           <a class="admin-btn" style="background:#5c6b7a;" href="{% url 'admin_faculty' %}">Cancel</a>
         </div>
       </form>
     </div>
   </section>
 </div>
+<script>
+  (function () {
+    var sp = document.getElementById('{{ form.special_responsibility.id_for_label }}'),
+        wrap = document.getElementById('ef-batch-wrap'), dwrap = document.getElementById('ef-dean-wrap'),
+        extra = document.getElementById('ef-extra-roles');
+    function has(role) {
+      if (sp && sp.value === role) return true;
+      return !!(extra && extra.querySelector('input[value="' + role + '"]:checked'));
+    }
+    function sync() {
+      if (wrap) wrap.hidden = !has('Tutor');
+      if (dwrap) dwrap.hidden = !has('Dean');
+    }
+    if (sp) sp.addEventListener('change', sync);
+    if (extra) extra.addEventListener('change', sync);
+    sync();
+  })();
+  (function () {
+    var input = document.getElementById('id_images'), img = document.getElementById('ef-preview'), ph = document.getElementById('ef-ph');
+    if (!input || !img) return;
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      if (!f) return;
+      img.src = URL.createObjectURL(f); img.style.display = ''; if (ph) ph.style.display = 'none';
+      var clr = document.getElementById('images-clear'); if (clr) clr.checked = false;
+    });
+  })();
+</script>
 {% endblock %}
+
+
+
+
+

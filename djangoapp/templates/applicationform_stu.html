@@ -105,7 +105,7 @@
                         <select class="form-control" id="Tutor" name="Tutor">
                           {% for tutor in tutors %}
                             {% if tutor.f_branch == new.s_branch %}
-                              <option value="{{ tutor.id }}">{{ tutor.f_fname }} {{ tutor.f_lname }}</option>
+                              <option value="{{ tutor.id }}">{{ tutor.f_fname }} {{ tutor.f_lname }}{% if tutor.tutor_batch %} ({{ tutor.tutor_batch }} batch){% endif %}</option>
                             {% endif %}
                           {% endfor %}
                         </select>

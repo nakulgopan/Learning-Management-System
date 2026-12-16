@@ -1,4 +1,4 @@
-import secrets
+﻿import secrets
 import string
 from copy import error
 from djangoapp import education as education_helpers
@@ -165,8 +165,8 @@ def _dept_staff_with_leaders(model, dept_code):
     leaders = []
 
     # The Principal appears only in her own department (the branch on her account).
-    principal = faculty_login.objects.filter(
-        special_responsibility='Principal', approval_status='approved').first()
+    from djangoapp import roles as _roles
+    principal = _roles.first_with_role('Principal')
     if principal:
         if (DEPT_BRANCH_CODES.get(dept_code) == principal.f_branch
                 and f'{principal.f_fname} {principal.f_lname}'.lower() not in existing):
@@ -186,10 +186,7 @@ def _dept_staff_with_leaders(model, dept_code):
 
     branch = DEPT_BRANCH_CODES.get(dept_code)
     if branch:
-        registered_hods = list(
-            faculty_login.objects.filter(
-                special_responsibility='HoD', f_branch=branch, approval_status='approved')
-        )
+        registered_hods = _roles.with_role('HoD', f_branch=branch)
         for hod in registered_hods:
             if f'{hod.f_fname} {hod.f_lname}'.lower() in existing:
                 continue
@@ -289,10 +286,8 @@ def _registration_stage_after(faculty, after='start'):
     special = getattr(faculty, 'special_responsibility', '') or ''
 
     def _principal_exists():
-        qs = faculty_login.objects.filter(approval_status='approved', special_responsibility='Principal')
-        if faculty.pk:
-            qs = qs.exclude(pk=faculty.pk)
-        return qs.exists()
+        from djangoapp import roles as _roles
+        return any(f.pk != faculty.pk for f in _roles.with_role('Principal'))
 
     if special == 'Principal':
         return 'pending_admin'
@@ -416,7 +411,7 @@ def faclogin(request):
             elif user:
                request.session['f_username'] = user.f_username
                request.session['f_fname'] = user.f_fname
-               request.session['f_special'] = getattr(user, 'special_responsibility', 'None') or 'None'
+               request.session['f_special'] = getattr(user, 'special_responsibility', 'None') or 'None'; request.session['f_roles'] = user.all_roles
                request.session['f_branch'] = user.f_branch
                return redirect('facultydashboard')
             else:
@@ -556,8 +551,8 @@ def collegecommittee(request):
 
 #principaldesk
 def principaldesk(request):
-    principal = faculty_login.objects.filter(
-        special_responsibility='Principal', approval_status='approved').first()
+    from djangoapp import roles as _roles
+    principal = _roles.first_with_role('Principal')
     return render(request, "principaldesk.html", {
         'desk': _published_desk('principal'),
         'principal': principal,   # her account photo is used when no desk photo is published
@@ -627,10 +622,13 @@ def facultydashboard(request):
        current_user = user.f_fname
        from djangoapp.portal_views import duties_for_faculty
        # Roles can be changed by the admin / department office at any time.
-       request.session['f_special'] = getattr(user, 'special_responsibility', 'None') or 'None'
+       request.session['f_special'] = getattr(user, 'special_responsibility', 'None') or 'None'; request.session['f_roles'] = user.all_roles
+       from djangoapp import batches as _batches
        context= {
            'current_user':current_user,
            'profile_picture':profile_picture,
+           'tutor_batch_label': _batches.label(user.tutor_batch) if user.has_role('Tutor') else '',
+           'dean_label': _batches.dean_label(user.dean_category) if user.has_role('Dean') else '', 'my_roles': user.all_roles,
            'duties': duties_for_faculty(user.f_email),
        }
        return render(request,'facultydashboard.html',context)
@@ -778,9 +776,15 @@ def application(request):
     current_user = user.s_fname
     # Roles come from "Faculty roles" (admin / department office); tutors and HoD are the student's own branch.
     approved = faculty_login.objects.filter(approval_status='approved')
-    tutors = approved.filter(special_responsibility='Tutor', f_branch=user.s_branch)
-    hods = approved.filter(special_responsibility='HoD', f_branch=user.s_branch)
-    principals = approved.filter(special_responsibility='Principal')
+    from djangoapp import roles as _roles
+    tutors = _roles.with_role('Tutor', f_branch=user.s_branch)
+    # A student's tutor is the tutor of their batch (admission year); tutors with no batch set still show.
+    from djangoapp import batches as _batches
+    year = _batches.student_year(user)
+    if year:
+        tutors = [t for t in tutors if t.tutor_batch in (year, '')]
+    hods = _roles.with_role('HoD', f_branch=user.s_branch)
+    principals = _roles.with_role('Principal')
 
 
     context = {
@@ -1168,7 +1172,8 @@ def faculty_correction_approvals(request):
     if not user:
         return redirect('faclogin')
 
-    special = user.special_responsibility
+    from djangoapp import roles as _roles
+    special = _roles.approver_role(user)
     can_approve = special in ('HoD', 'Principal')
     stage = 'pending_hod' if special == 'HoD' else ('pending_principal' if special == 'Principal' else '')
     pending = FacultyProfileCorrection.objects.none()
@@ -1211,7 +1216,8 @@ def faculty_registration_approvals(request):
     if not user:
         return redirect('faclogin')
 
-    special = user.special_responsibility
+    from djangoapp import roles as _roles
+    special = _roles.approver_role(user)
     can_approve = special in ('HoD', 'Principal')
     stage = 'pending_hod' if special == 'HoD' else ('pending_principal' if special == 'Principal' else '')
 
@@ -1345,11 +1351,11 @@ def admin_desks(request):
     # Who can be picked to fill the form: the Principal, or HoDs/staff of that department.
     accounts = faculty_login.objects.filter(approval_status='approved')
     if selected == 'principal':
-        candidates = accounts.filter(special_responsibility='Principal')
+        candidates = [a for a in accounts if a.has_role('Principal')]
     else:
         code = DEPT_BRANCH_CODES.get(selected)
         candidates = accounts.filter(f_branch=code) if code else accounts.none()
-    candidates = sorted(candidates, key=lambda a: (a.special_responsibility not in ('HoD', 'Principal'),
+    candidates = sorted(candidates, key=lambda a: (not (a.has_role('HoD') or a.has_role('Principal')),
                                                    a.f_fname.lower()))
 
     return render(request, 'admin_desks.html', {
@@ -1924,8 +1930,14 @@ def admin_edit_faculty(request, pk):
     if request.method == 'POST':
         form = FacultyForm(request.POST, request.FILES, instance=faculty)
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Faculty profile updated.')
+            saved = form.save()
+            from djangoapp import batches as _batches
+            replaced = _batches.make_single_tutor(saved)
+            note = f' {", ".join(replaced)} no longer tutor{"s" if len(replaced) == 1 else ""} this batch.' if replaced else ''
+            replaced = _batches.make_single_dean(saved)
+            if replaced:
+                note += f' {", ".join(replaced)} no longer hold{"s" if len(replaced) == 1 else ""} the Dean ({_batches.dean_label(saved.dean_category)}) role.'
+            messages.success(request, 'Faculty profile updated.' + note)
             return redirect('admin_faculty')
         messages.error(request, 'Please fix the errors below.')
     else:
@@ -2095,3 +2107,4 @@ def admin_profile_corrections(request):
         'pending': pending,
         'admin_username': request.session.get('admin_username', 'Admin'),
     })
+

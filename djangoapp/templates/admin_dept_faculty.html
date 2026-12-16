@@ -1,4 +1,4 @@
-{% extends 'index.html' %}
+﻿{% extends 'index.html' %}
 {% load static %}
 
 {% block content %}
@@ -120,14 +120,14 @@
                   class="faculty-option"
                   data-id="{{ f.pk }}"
                   data-name="{% if f.title and f.title != 'Select' %}{{ f.title }} {% endif %}{{ f.f_fname }} {{ f.f_lname }}"
-                  data-role="{% if f.special_responsibility == 'HoD' %}Head of Department{% elif f.special_responsibility == 'Principal' %}Principal{% elif f.role != 'Select' %}{{ f.role }}{% endif %}"
+                  data-role="{% if f.is_hod %}Head of Department{% elif f.is_principal %}Principal{% elif f.role != 'Select' %}{{ f.role }}{% endif %}"
                   data-qualification="{% if f.qualification != 'Select' %}{{ f.qualification }}{% endif %}"
                   data-joined="{{ f.join_date }}"
                   data-education="{{ f.education }}"
                   data-search="{{ f.f_fname }} {{ f.f_lname }} {{ f.Faculty_id }} {{ f.f_username }}"
                 >
                   {% if f.title and f.title != 'Select' %}{{ f.title }} {% endif %}{{ f.f_fname }} {{ f.f_lname }}
-                  <span class="meta">{{ f.Faculty_id }} · {{ f.role }}{% if f.special_responsibility != 'None' %} · {{ f.special_responsibility }}{% endif %} · {{ f.f_branch }}</span>
+                  <span class="meta">{{ f.Faculty_id }} · {{ f.role }}{% if f.roles_text %} · {{ f.roles_text }}{% endif %} · {{ f.f_branch }}</span>
                 </button>
               {% empty %}
                 <div class="faculty-search-empty">No registered faculty found for this department. Register faculty first, or switch department.</div>
@@ -322,3 +322,4 @@
 })();
 </script>
 {% endblock %}
+

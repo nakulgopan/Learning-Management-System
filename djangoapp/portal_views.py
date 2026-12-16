@@ -1,4 +1,4 @@
-﻿"""Login chooser and the Department / Exam Cell portals.
+"""Login chooser and the Department / Exam Cell portals.
 
 /admin/                      -> chooser: Admin login | Department login | Exam Cell login
 /admin/departments/          -> every department
@@ -16,6 +16,8 @@ from django.contrib import messages
 from django.contrib.auth.hashers import check_password, make_password
 from django.shortcuts import redirect, render
 
+from djangoapp import batches
+from djangoapp import roles as rolelib
 from djangoapp.departments import BY_CODE as DEPT_BY_CODE, BY_SLUG as DEPT_BY_SLUG, DEPARTMENTS, DEPT_BRANCH_CODES, department_url
 from djangoapp.models import (
     DeptActivity, DutyAssignment, Notice, PortalAccount, faculty_login,
@@ -522,6 +524,14 @@ ALL_ROLES = ['None', 'Tutor', 'HoD', 'Principal', 'Vice Principal', 'Dean', 'IQA
 DEPT_ROLES = ['None', 'Tutor', 'HoD', 'Timetable Coordinator', 'Exam Cell Coordinator']
 
 
+def _role_label(f, role):
+    if role == 'Tutor' and f.tutor_batch:
+        return f'Tutor ({batches.label(f.tutor_batch)})'
+    if role == 'Dean' and f.dean_category:
+        return f'Dean ({batches.dean_label(f.dean_category)})'
+    return role
+
+
 def _roles_page(request, acc=None):
     """Assign faculty roles. acc=None -> college admin (all departments, all roles);
     acc=<dept PortalAccount> -> that department's faculty, limited roles."""
@@ -541,48 +551,65 @@ def _roles_page(request, acc=None):
 
     if request.method == 'POST':
         target = scope.filter(pk=request.POST.get('faculty_id')).first()
-        role = request.POST.get('role')
-        who = f'{acc.username}' if portal else request.session.get('admin_username', 'admin')
+        chosen = [r for r in request.POST.getlist('roles') if r in allowed and r != 'None']
         if target is None:
             messages.error(request, 'Faculty member not found in your list.')
-        elif role not in allowed:
-            messages.error(request, 'That role cannot be assigned from here.')
-        elif portal and (target.special_responsibility or 'None') not in DEPT_ROLES:
-            messages.error(request, f'{_full_name(target)} holds the role "{target.special_responsibility}", which only the college admin can change.')
-        elif (target.special_responsibility or 'None') == role:
-            messages.success(request, f'{_full_name(target)} already has this role.')
+            return _redirect()
+        current = target.all_roles
+        kept = [r for r in current if r not in allowed]          # roles this login may not change
+        new_roles = rolelib.ordered(chosen + kept)
+        batch = batches.valid_year(request.POST.get('batch')) if 'Tutor' in chosen else target.tutor_batch
+        dean = batches.valid_dean_category(request.POST.get('dean_category')) if 'Dean' in chosen else target.dean_category
+        if 'Tutor' in chosen and not batch:
+            messages.error(request, 'Choose the batch (admission year) this tutor looks after.')
+        elif 'Dean' in chosen and not dean:
+            messages.error(request, 'Choose the Dean category: UG, PG or Ph.D.')
+        elif (new_roles == rolelib.ordered(current)
+              and ('Tutor' not in new_roles or batch == target.tutor_batch)
+              and ('Dean' not in new_roles or dean == target.dean_category)):
+            messages.success(request, f'No change for {_full_name(target)}.')
         else:
             replaced = []
-            # One Principal for the college, one HoD per department.
-            if role == 'Principal':
-                others = faculty_login.objects.filter(special_responsibility='Principal').exclude(pk=target.pk)
-            elif role == 'HoD':
-                others = faculty_login.objects.filter(special_responsibility='HoD', f_branch=target.f_branch).exclude(pk=target.pk)
-            else:
-                others = []
-            for o in others:
-                o.special_responsibility = 'None'
-                o.save()
-                replaced.append(_full_name(o))
-            target.special_responsibility = role
+            # One Principal for the college, one HoD per department (they lose only that role).
+            for role in ('Principal', 'HoD'):
+                if role in chosen:
+                    for o in rolelib.with_role(role):
+                        if o.pk != target.pk and (role == 'Principal' or o.f_branch == target.f_branch):
+                            rolelib.remove_role(o, role)
+                            replaced.append(_full_name(o))
+            rolelib.set_roles(target, new_roles)
+            target.tutor_batch = batch if 'Tutor' in new_roles else ''
+            target.dean_category = dean if 'Dean' in new_roles else ''
             target.save()
-            text = f'{_full_name(target)} is now {"without a special role" if role == "None" else role}.'
+            tutors_out = batches.make_single_tutor(target)
+            deans_out = batches.make_single_dean(target)
+            replaced += tutors_out + deans_out
+            if new_roles:
+                text = f'{_full_name(target)} now holds: ' + ', '.join(_role_label(target, r) for r in new_roles) + '.'
+            else:
+                text = f'{_full_name(target)} is now without a special role.'
             if replaced:
-                text += f' {", ".join(replaced)} no longer hold{"s" if len(replaced) == 1 else ""} this role.'
+                text += f' {", ".join(replaced)} no longer hold{"s" if len(replaced) == 1 else ""} the role that was handed over.'
             messages.success(request, text)
         return _redirect()
 
+
     rows = []
     for f in scope:
+        mine = f.all_roles
         rows.append({
             'pk': f.pk, 'name': _full_name(f), 'faculty_id': f.Faculty_id,
             'dept': DEPT_BY_CODE.get(f.f_branch, {}).get('name', f.f_branch),
             'designation': f.role if f.role != 'Select' else '',
-            'current': f.special_responsibility or 'None',
-            'locked': portal and (f.special_responsibility or 'None') not in DEPT_ROLES,
+            'roles': mine,
+            'role_labels': [_role_label(f, r) for r in mine],
+            'fixed_labels': [_role_label(f, r) for r in mine if r not in allowed],   # only the admin can change these
+            'batch': f.tutor_batch, 'dean_category': f.dean_category,
         })
     ctx = {
         'rows': rows, 'roles': allowed, 'portal_mode': portal, 'selected_dept': dept_code,
+        'batch_options': batches.options(), 'default_batch': str(batches.current_batch_year()),
+        'dean_categories': batches.DEAN_CATEGORIES,
         'departments': [{'code': d['code'], 'name': d.get('short', d['code'])} for d in DEPARTMENTS if DEPT_BRANCH_CODES.get(d['code'])],
         'dept_name': DEPT_BY_CODE[dept_code]['name'] if dept_code else 'All departments',
     }

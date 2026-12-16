@@ -1,4 +1,4 @@
-from django.db import models
+﻿from django.db import models
 
 # Create your models here.
 from djangoapp.departments import BRANCH_CHOICES
@@ -160,6 +160,12 @@ class faculty_login(models.Model):
         choices=special_responsibility_choices,
         default='None',
     )
+    # For the Tutor role: the year the tutor's 4-year batch was admitted (e.g. "2023" = 2023-2027 batch).
+    tutor_batch = models.CharField(max_length=4, blank=True, default='')
+    # For the Dean role: which programme level the Dean looks after (UG / PG / PhD); one Dean per level.
+    dean_category = models.CharField(max_length=3, blank=True, default='')
+    # A faculty member can hold several roles: the main one is special_responsibility, any others are listed here (comma separated).
+    extra_roles = models.CharField(max_length=300, blank=True, default='')
     # New registrations go HoD -> Principal -> Admin before the account can sign in.
     # Existing accounts default to approved.
     approval_status = models.CharField(max_length=20, choices=registration_status, default='approved')
@@ -181,6 +187,28 @@ class faculty_login(models.Model):
     education = models.TextField(blank=True, default='')   # JSON, see djangoapp/education.py
     subjects_taught = models.TextField(blank=True, default='')
     journals = models.TextField(blank=True, default='')
+
+    @property
+    def all_roles(self):
+        main = (self.special_responsibility or 'None')
+        roles = [] if main == 'None' else [main]
+        roles += [r for r in (self.extra_roles or '').split(',') if r and r not in roles]
+        return roles
+
+    def has_role(self, role):
+        return role in self.all_roles
+
+    @property
+    def is_hod(self):
+        return self.has_role('HoD')
+
+    @property
+    def is_principal(self):
+        return self.has_role('Principal')
+
+    @property
+    def roles_text(self):
+        return ', '.join(self.all_roles)
 
     @property
     def education_rows(self):
@@ -740,3 +768,5 @@ class BiometricCredential(models.Model):
 
     class Meta:
         ordering = ['created_at']
+
+

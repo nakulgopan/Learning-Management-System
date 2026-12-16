@@ -52,8 +52,7 @@ def _is_ip(host):
 
 def principal_usernames():
     """f_username of every approved faculty member who is currently the Principal."""
-    return {f.f_username for f in faculty_login.objects.filter(
-        approval_status='approved', special_responsibility='Principal')}
+    return {f.f_username for f in faculty_login.objects.filter(approval_status='approved') if f.has_role('Principal')}
 
 
 def current_principal(request):
@@ -61,7 +60,7 @@ def current_principal(request):
     if not username:
         return None
     user = faculty_login.objects.filter(f_username=username).first()
-    if user and user.approval_status == 'approved' and getattr(user, 'special_responsibility', '') == 'Principal':
+    if user and user.approval_status == 'approved' and user.has_role('Principal'):
         return user
     return None
 
@@ -313,4 +312,5 @@ def principal_secret_keys(request):
         ctx['admin_username'] = getattr(settings, 'COLLEGE_ADMIN_USERNAME', 'admin')
         ctx['admin_password'] = getattr(settings, 'COLLEGE_ADMIN_PASSWORD', 'admin123')
     return render(request, 'principal_secret_keys.html', ctx)
+
 
