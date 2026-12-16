@@ -17,8 +17,6 @@ from djangoapp.models import (
     tutorapprovalform,
 )
 
-FACULTY_ID_PATTERN = re.compile(r'^KDR/(CSE|CE|EEE|ME|EC)/\d{4}$')
-
 
 def _college_email_domain():
     return getattr(settings, 'COLLEGE_EMAIL_DOMAIN', 'geckdr.ac.in')
@@ -77,6 +75,16 @@ class StudentForm(forms.ModelForm):
         return value
 
 
+APPROVAL_FIELDS = [
+    'approval_status', 'approval_hod_note', 'approval_principal_note', 'approval_admin_note',
+    'registered_at',
+    'hod_status', 'hod_by', 'hod_at',
+    'principal_status', 'principal_by', 'principal_at',
+    'admin_status', 'admin_by', 'admin_at',
+    'education',   # edited through the edu_* table fields below
+]
+
+
 class FacultyForm(forms.ModelForm):
     f_password = forms.CharField(
         widget=forms.PasswordInput(attrs={
@@ -88,6 +96,7 @@ class FacultyForm(forms.ModelForm):
     class Meta:
         model = faculty_login
         fields = '__all__'
+        exclude = APPROVAL_FIELDS
         widgets = {
             'title': forms.Select(),
             'f_fname': forms.TextInput(attrs={'placeholder': 'First name'}),
@@ -97,12 +106,11 @@ class FacultyForm(forms.ModelForm):
                 'placeholder': f'name@{_college_email_domain()}',
             }),
             'f_phone': forms.TextInput(attrs={'placeholder': 'Phone number'}),
-            'Faculty_id': forms.TextInput(attrs={
-                'placeholder': 'KDR/CSE/0042',
-                'pattern': r'KDR/(CSE|CE|EEE|ME|EC)/\d{4}',
-                'title': 'Format: KDR/<BRANCH>/<4-digit> e.g. KDR/CSE/0042',
+            'Faculty_id': forms.TextInput(attrs={'readonly': 'readonly'}),
+            'join_date': forms.TextInput(attrs={
+                'placeholder': 'DD/MM/YYYY',
+                'inputmode': 'numeric',
             }),
-            'join_date': forms.TextInput(attrs={'placeholder': 'Join date'}),
             'employment': forms.Select(),
             'qualification': forms.Select(),
             'experience': forms.TextInput(attrs={'placeholder': 'e.g. 5 years'}),
@@ -117,14 +125,44 @@ class FacultyForm(forms.ModelForm):
     def clean_f_email(self):
         return _validate_college_email(self.cleaned_data.get('f_email'))
 
-    def clean_Faculty_id(self):
-        faculty_id = (self.cleaned_data.get('Faculty_id') or '').strip().upper()
-        if not FACULTY_ID_PATTERN.match(faculty_id):
-            raise forms.ValidationError(
-                'Faculty ID must be KDR/<BRANCH>/<4-digit>. '
-                'Branches: CSE, CE, EEE, ME, EC. Example: KDR/CSE/0042'
-            )
-        return faculty_id
+    include_education = True   # the public registration form turns this off
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Faculty IDs are issued automatically and are never typed or edited by hand.
+        if 'Faculty_id' in self.fields:
+            self.fields['Faculty_id'].disabled = True
+            self.fields['Faculty_id'].required = False
+        if self.include_education:
+            from djangoapp import education
+            current = education.parse(getattr(self.instance, 'education', ''))
+            for level, label in education.LEVELS:
+                for field in education.FIELDS:
+                    self.fields[education.field_name(level, field)] = forms.CharField(
+                        required=False, initial=current[level][field],
+                        widget=forms.TextInput(attrs={'placeholder': field.capitalize()}),
+                    )
+
+    def save(self, commit=True):
+        from djangoapp.faculty_ids import ID_PATTERN, make_faculty_id
+        instance = super().save(commit=False)
+        if self.include_education:
+            from djangoapp import education
+            instance.education = education.dump(lambda name: self.cleaned_data.get(name))
+        # If the branch changed, keep the number and update the department suffix.
+        match = ID_PATTERN.match((instance.Faculty_id or '').strip().upper())
+        if match and instance.f_branch and instance.f_branch != 'Select':
+            instance.Faculty_id = make_faculty_id(int(match.group(1)), instance.f_branch)
+        if commit:
+            instance.save()
+        return instance
+
+    def clean_join_date(self):
+        from djangoapp.faculty_ids import format_join_date
+        value = format_join_date(self.cleaned_data.get('join_date'))
+        if not value:
+            raise forms.ValidationError('Enter the joining date as DD/MM/YYYY.')
+        return value
 
     def clean_title(self):
         value = self.cleaned_data.get('title')
@@ -156,19 +194,16 @@ class FacultyForm(forms.ModelForm):
             raise forms.ValidationError('Please select a branch.')
         return value
 
-    def clean(self):
-        cleaned = super().clean()
-        faculty_id = cleaned.get('Faculty_id')
-        branch = cleaned.get('f_branch')
-        if faculty_id and branch and branch != 'Select':
-            expected_prefix = f'KDR/{branch}/'
-            if not faculty_id.startswith(expected_prefix):
-                self.add_error(
-                    'Faculty_id',
-                    f'Faculty ID branch must match selected branch ({branch}). '
-                    f'Expected prefix {expected_prefix}'
-                )
-        return cleaned
+class FacultyRegistrationForm(FacultyForm):
+    """Public registration: Faculty ID and username are generated, never typed."""
+
+    include_education = False
+
+    class Meta(FacultyForm.Meta):
+        fields = '__all__'
+        exclude = ['Faculty_id', 'f_username'] + APPROVAL_FIELDS + [
+            'subjects_taught', 'journals',
+        ]
 
 
 class Liveform(forms.ModelForm):

@@ -19,15 +19,16 @@
   <div class="dept-body">
     <article class="dept-panel">
       <div class="dept-panel-head">
-        <h2>Dr. Priyadarshini N.</h2>
-        <p>Principal · Professor · Computer Science &amp; Engineering</p>
+        <h2>{% if desk %}{{ desk.name }}{% else %}Dr. Priyadarshini N.{% endif %}</h2>
+        <p>{% if desk %}{{ desk.designation|default:"Principal" }}{% else %}Principal · Professor · Computer Science &amp; Engineering{% endif %}</p>
       </div>
       <div class="dept-panel-body">
+        {% if desk %}{% include 'includes/desk_message.html' %}{% else %}
         <div style="display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:1.5rem;align-items:start;">
           <img
-            src="{% static 'my_apps/images/Gemini_Generated_Image_ac67zbac67zbac67.jpg' %}"
+            src="{% if principal and principal.images %}{{ principal.images.url }}{% else %}{% static 'my_apps/images/Gemini_Generated_Image_ac67zbac67zbac67.jpg' %}{% endif %}"
             alt="Dr. Priyadarshini N."
-            style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid rgba(26,35,50,0.1);"
+            style="width:100%;aspect-ratio:1;object-fit:cover;object-position:center 15%;border-radius:12px;border:1px solid rgba(26,35,50,0.1);"
           >
           <div>
             <p>
@@ -48,6 +49,7 @@
             </p>
           </div>
         </div>
+        {% endif %}
       </div>
     </article>
   </div>

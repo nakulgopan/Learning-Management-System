@@ -275,6 +275,72 @@ a {
   color: #fff;
 }
 
+/* Long menus (Department): fixed height, scrolls inside the dropdown */
+.dropdown.dropdown-scroll {
+  min-width: 320px;
+  max-height: 340px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 138, 91, 0.7) transparent;
+}
+
+.dropdown.dropdown-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dropdown.dropdown-scroll::-webkit-scrollbar-thumb {
+  background: rgba(31, 138, 91, 0.7);
+  border-radius: 8px;
+}
+
+.dropdown.dropdown-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* "All departments" link stays visible at the top while scrolling */
+.dropdown.dropdown-scroll li:first-child a {
+  position: sticky;
+  top: 0;
+  background: #15202b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 1;
+}
+
+/* Long menus (Department): fixed height, scrolls inside the dropdown */
+.dropdown.dropdown-scroll {
+  min-width: 320px;
+  max-height: 340px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 138, 91, 0.7) transparent;
+}
+
+.dropdown.dropdown-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dropdown.dropdown-scroll::-webkit-scrollbar-thumb {
+  background: rgba(31, 138, 91, 0.7);
+  border-radius: 8px;
+}
+
+.dropdown.dropdown-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* "All departments" link stays visible at the top while scrolling */
+.dropdown.dropdown-scroll li:first-child a {
+  position: sticky;
+  top: 0;
+  background: #15202b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 1;
+}
+
 /* Homepage hero */
 .gec-hero {
   position: relative;

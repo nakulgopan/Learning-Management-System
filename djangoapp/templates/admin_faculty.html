@@ -30,6 +30,7 @@
               <th>Faculty ID</th>
               <th>Email</th>
               <th>Branch</th>
+              <th>Status</th>
               <th>Employment</th>
               <th>Role</th>
               <th>Username</th>
@@ -40,9 +41,10 @@
             {% for f in faculty_list %}
               <tr>
                 <td>{{ f.f_fname }} {{ f.f_lname }}</td>
-                <td>{{ f.Faculty_id }}</td>
+                <td>{{ f.display_id }}</td>
                 <td>{{ f.f_email }}</td>
                 <td>{{ f.f_branch }}</td>
+                <td>{{ f.get_approval_status_display }}</td>
                 <td>{{ f.employment }}</td>
                 <td>{{ f.role }}</td>
                 <td>{{ f.f_username }}</td>

@@ -1,0 +1,15 @@
+{% load static %}
+<div class="dept-hod">
+  {% if desk.photo %}
+    <img src="{{ desk.photo.url }}" alt="{{ desk.name }}" style="object-position:center 15%;">
+  {% elif principal and principal.images %}
+    <img src="{{ principal.images.url }}" alt="{{ desk.name }}" style="object-position:center 15%;">
+  {% else %}
+    <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="{{ desk.name }}">
+  {% endif %}
+  <div>
+    <h3 style="margin:0 0 0.35rem;font-family:'Libre Baskerville',Georgia,serif;">{{ desk.name }}</h3>
+    {% if desk.designation %}<p style="margin:0 0 0.85rem;color:#5c6b7a;">{{ desk.designation }}</p>{% endif %}
+    {{ desk.message|linebreaks }}
+  </div>
+</div>

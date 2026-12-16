@@ -1,0 +1,22 @@
+{# Expects: items (programmes), level_name #}
+{% for p in items %}
+  <div class="syl-prog">
+    <h4>{{ p.name }}</h4>
+    <div class="syl-meta">
+      {% if p.duration %}<span class="syl-chip">{{ p.duration }}</span>{% endif %}
+      {% if p.intake %}<span class="syl-chip">Intake {{ p.intake }}</span>{% endif %}
+    </div>
+    {% if p.syllabus %}
+      <a class="syl-pdf" href="{{ p.syllabus.url }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf"></i> View / download syllabus (PDF)</a>
+    {% endif %}
+    {% if p.description %}<p style="margin:0.6rem 0 0;">{{ p.description|linebreaksbr }}</p>{% endif %}
+    {% if p.subject_list %}
+      <ul>{% for s in p.subject_list %}<li>{{ s }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if not p.syllabus and not p.subject_list %}
+      <div class="dept-empty" style="margin-top:0.4rem;">The syllabus for this programme will be uploaded soon.</div>
+    {% endif %}
+  </div>
+{% empty %}
+  <div class="dept-empty">No {{ level_name }} programme is offered by this department yet.</div>
+{% endfor %}

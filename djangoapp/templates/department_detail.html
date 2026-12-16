@@ -1,0 +1,114 @@
+{% extends 'index.html' %}
+{% load static dept_tags %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/department.css' %}?v=7">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+{# One layout for every department; each nav link opens its own page (section). #}
+<section class="dept" style="--dept-hero-bg: url('{% static 'my_apps/images/Gemini_Generated_Image_26pgy826pgy826pg.jpg' %}')">
+  <header class="dept-hero">
+    <div class="dept-hero-inner">
+      <span class="dept-kicker">Department · CODE KDR</span>
+      <h1>{{ dept.name }}</h1>
+      <p>{{ content.tagline }}</p>
+    </div>
+  </header>
+
+  <div class="dept-nav-wrap">
+    <nav class="dept-nav" aria-label="Department sections">
+      <a class="{% if section == 'overview' %}active{% endif %}" href="{% url 'department_detail' dept.slug %}"><i class="bi bi-house"></i> Overview</a>
+      <a class="{% if section == 'programmes' %}active{% endif %}" href="{% url 'department_section' dept.slug 'programmes' %}"><i class="bi bi-mortarboard"></i> Programmes</a>
+      <a class="{% if section == 'vision' %}active{% endif %}" href="{% url 'department_section' dept.slug 'vision' %}"><i class="bi bi-eye"></i> Vision &amp; Mission</a>
+      <a class="{% if section == 'hod' %}active{% endif %}" href="{% url 'department_section' dept.slug 'hod' %}"><i class="bi bi-person-badge"></i> HoD's Desk</a>
+      <a class="{% if section == 'faculty' %}active{% endif %}" href="{% url 'department_section' dept.slug 'faculty' %}"><i class="bi bi-people"></i> Faculty</a>
+      <a class="{% if section == 'facilities' %}active{% endif %}" href="{% url 'department_section' dept.slug 'facilities' %}"><i class="bi bi-building"></i> Facilities</a>
+      <a class="{% if section == 'placement' %}active{% endif %}" href="{% url 'department_section' dept.slug 'placement' %}"><i class="bi bi-briefcase"></i> Placement</a>
+      <a class="{% if section == 'events' %}active{% endif %}" href="{% url 'department_section' dept.slug 'events' %}"><i class="bi bi-calendar-event"></i> Events</a>
+    </nav>
+  </div>
+
+  <div class="dept-body">
+    {% if section == 'overview' %}
+    <article id="overview" class="dept-panel">
+      <div class="dept-panel-head"><h2>Overview</h2><p>Welcome to {{ dept.name }} at GEC Kaadoor</p></div>
+      <div class="dept-panel-body">
+        {% for para in content.overview %}<p>{{ para }}</p>{% endfor %}
+        {% if content.cards %}
+        <div class="dept-grid" style="margin-top:1.1rem;">
+          {% for title, text in content.cards %}
+            <div class="dept-card"><h3>{{ title }}</h3><p>{{ text }}</p></div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </article>
+
+    {% elif section == 'programmes' %}
+    {% dept_programmes dept.code %}
+
+    {% elif section == 'vision' %}
+    <article id="vision" class="dept-panel">
+      <div class="dept-panel-head"><h2>Vision &amp; Mission</h2><p>{{ dept.name }}</p></div>
+      <div class="dept-panel-body">
+        <p><strong>Vision:</strong> {{ content.vision }}</p>
+        <p><strong>Mission:</strong></p>
+        <ul class="dept-list">
+          {% for item in content.mission %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      </div>
+    </article>
+
+    {% elif section == 'hod' %}
+    <article id="hod" class="dept-panel">
+      <div class="dept-panel-head"><h2>HoD's Desk</h2><p>{{ dept.name }}</p></div>
+      <div class="dept-panel-body">
+        {% if desk %}
+          {% include 'includes/desk_message.html' %}
+        {% else %}
+          <p>{{ content.hod_text }}</p>
+          <div class="dept-empty" style="margin-top:0.75rem;">HoD profile details will be updated soon.</div>
+        {% endif %}
+      </div>
+    </article>
+
+    {% elif section == 'faculty' %}
+    <article id="faculty" class="dept-panel">
+      <div class="dept-panel-head"><h2>Faculty / Staff</h2><p>{{ dept.name }}</p></div>
+      <div class="dept-panel-body">
+        <div class="dept-staff">
+          {% for file in staff %}
+            {% include 'includes/staff_card.html' with file=file %}
+          {% empty %}
+            <div class="dept-empty" style="grid-column:1/-1;">No faculty profiles added yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+
+    {% elif section == 'facilities' %}
+    <article id="facilities" class="dept-panel">
+      <div class="dept-panel-head"><h2>Facilities</h2><p>{{ dept.name }}</p></div>
+      <div class="dept-panel-body">
+        <ul class="dept-list">
+          {% for item in content.facilities %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      </div>
+    </article>
+
+    {% elif section == 'placement' %}
+    <article id="placement" class="dept-panel">
+      <div class="dept-panel-head"><h2>Placement</h2><p>{{ dept.name }}</p></div>
+      <div class="dept-panel-body"><p>{{ content.placement }}</p></div>
+    </article>
+
+    {% elif section == 'events' %}
+    <article id="events" class="dept-panel">
+      <div class="dept-panel-head"><h2>Events</h2><p>{{ dept.name }}</p></div>
+      <div class="dept-panel-body"><div class="dept-empty">Workshops, technical talks, and student activities will be listed here.</div></div>
+    </article>
+    {% endif %}
+  </div>
+</section>
+{% if section == 'faculty' %}{% include 'includes/staff_modal.html' %}{% endif %}
+{% endblock %}

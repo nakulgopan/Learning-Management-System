@@ -1,0 +1,21 @@
+{# Expects: rows (list from education_form_rows / education.form_rows) #}
+<table class="edu-table">
+  <thead><tr><th>Degree</th><th>Subject</th><th>Institution</th><th>Year</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <th scope="row">{{ r.degree }}</th>
+        <td><input type="text" name="{{ r.name_subject }}" value="{{ r.subject }}" placeholder="e.g. Computer Science"></td>
+        <td><input type="text" name="{{ r.name_institution }}" value="{{ r.institution }}" placeholder="College / University"></td>
+        <td><input type="text" name="{{ r.name_year }}" value="{{ r.year }}" placeholder="YYYY" style="max-width:90px;"></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<style>
+  .edu-table { width: 100%; border-collapse: collapse; }
+  .edu-table th, .edu-table td { padding: 0.3rem 0.4rem; text-align: left; font-size: 0.88rem; }
+  .edu-table thead th { color: #5c6b7a; font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .edu-table tbody th { white-space: nowrap; font-weight: 700; color: #15202b; }
+  .edu-table input { width: 100%; height: 38px; padding: 0 0.6rem; border: 1px solid rgba(26,35,50,0.18); border-radius: 8px; font: inherit; }
+</style>

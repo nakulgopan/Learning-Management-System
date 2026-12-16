@@ -1,14 +1,9 @@
 from django.db import models
 
 # Create your models here.
-branch=(
-    ('Select','Select'),
-     ('EEE','Electrical & Electronics'),
-    ('ME','Mechanical'),
-    ('CSE', 'Computer Science'),
-    ('CE','Civil Engineering '),
-    ('EC','Electroncs')
-)
+from djangoapp.departments import BRANCH_CHOICES
+
+branch = BRANCH_CHOICES   # every department; defined in djangoapp/departments.py
 Semester=(('0','Select'),
           ('1','S1'),
           ('2','S2'),
@@ -90,6 +85,39 @@ correction_status = (
     ('rejected', 'Rejected'),
 )
 
+APPLICATION_TYPES = (
+    ('New ID Card', 'New ID Card'),
+    ('Reissue / Duplicate ID Card', 'Reissue / Duplicate ID Card'),
+    ('Bonafide Certificate', 'Bonafide Certificate'),
+    ('Transfer Certificate (TC)', 'Transfer Certificate (TC)'),
+    ('Conduct Certificate', 'Conduct Certificate'),
+    ('Character Certificate', 'Character Certificate'),
+    ('Study Certificate', 'Study Certificate'),
+    ('Course Completion Certificate', 'Course Completion Certificate'),
+    ('Provisional Certificate', 'Provisional Certificate'),
+    ('Migration Certificate', 'Migration Certificate'),
+    ('Duplicate Mark List / Grade Card', 'Duplicate Mark List / Grade Card'),
+    ('Fee Receipt / Duplicate Receipt', 'Fee Receipt / Duplicate Receipt'),
+    ('Fee Concession / Scholarship Letter', 'Fee Concession / Scholarship Letter'),
+    ('Travel / Bus Concession', 'Travel / Bus Concession'),
+    ('Library Card', 'Library Card'),
+    ('Hostel Application', 'Hostel Application'),
+    ('Leave Application', 'Leave Application'),
+    ('No Objection Certificate (NOC)', 'No Objection Certificate (NOC)'),
+    ('Industrial Visit / Internship Permission', 'Industrial Visit / Internship Permission'),
+    ('Other', 'Other (specify)'),
+)
+
+
+registration_status = (
+    ('pending_hod', 'Pending HoD approval'),
+    ('pending_principal', 'Pending Principal approval'),
+    ('pending_admin', 'Pending Admin approval'),
+    ('approved', 'Approved'),
+    ('rejected', 'Rejected'),
+)
+
+
 class student_login(models.Model):
     s_fname=models.CharField(max_length=50)
     s_lname=models.CharField(max_length=50)
@@ -131,11 +159,79 @@ class faculty_login(models.Model):
         choices=special_responsibility_choices,
         default='None',
     )
-    
+    # New registrations go HoD -> Principal -> Admin before the account can sign in.
+    # Existing accounts default to approved.
+    approval_status = models.CharField(max_length=20, choices=registration_status, default='approved')
+    approval_hod_note = models.CharField(max_length=255, blank=True, default='')
+    approval_principal_note = models.CharField(max_length=255, blank=True, default='')
+    approval_admin_note = models.CharField(max_length=255, blank=True, default='')
+    # Approval history: per-stage decision ('approved' / 'rejected' / 'skipped'), who and when.
+    registered_at = models.DateTimeField(null=True, blank=True)
+    hod_status = models.CharField(max_length=12, blank=True, default='')
+    hod_by = models.CharField(max_length=120, blank=True, default='')
+    hod_at = models.DateTimeField(null=True, blank=True)
+    principal_status = models.CharField(max_length=12, blank=True, default='')
+    principal_by = models.CharField(max_length=120, blank=True, default='')
+    principal_at = models.DateTimeField(null=True, blank=True)
+    admin_status = models.CharField(max_length=12, blank=True, default='')
+    admin_by = models.CharField(max_length=120, blank=True, default='')
+    admin_at = models.DateTimeField(null=True, blank=True)
+    # Profile details shown when the photo is clicked on the department faculty page.
+    education = models.TextField(blank=True, default='')   # JSON, see djangoapp/education.py
+    subjects_taught = models.TextField(blank=True, default='')
+    journals = models.TextField(blank=True, default='')
+
+    @property
+    def education_rows(self):
+        from djangoapp import education
+        return education.rows(self.education)
+
+    @property
+    def education_form_rows(self):
+        from djangoapp import education
+        return education.form_rows(self.education)
+
     class meta:
         db_table='Facultydb'
+
+    @property
+    def approval_steps(self):
+        """HoD -> Principal -> Admin history for the registration, for display."""
+        steps = []
+        for key, role in (('hod', 'HoD'), ('principal', 'Principal'), ('admin', 'Admin')):
+            decision = getattr(self, f'{key}_status')
+            if decision == 'approved':
+                label, css = 'Approved', 'ok'
+            elif decision == 'rejected':
+                label, css = 'Rejected', 'bad'
+            elif decision == 'skipped':
+                label, css = 'Skipped', 'skip'
+            elif self.approval_status == f'pending_{key}':
+                label, css = 'Pending', 'wait'
+            elif self.approval_status == 'approved':
+                label, css = 'Approved', 'ok'      # accounts created before the approval flow
+            elif self.approval_status == 'rejected':
+                label, css = 'Not reached', 'skip'
+            else:
+                label, css = 'Waiting', 'idle'
+            steps.append({
+                'role': role, 'label': label, 'css': css,
+                'by': getattr(self, f'{key}_by'),
+                'at': getattr(self, f'{key}_at'),
+                'note': getattr(self, f'approval_{key}_note'),
+            })
+        return steps
+
+    @property
+    def id_issued(self):
+        return not (self.Faculty_id or '').startswith('PENDING-')
+
+    @property
+    def display_id(self):
+        return self.Faculty_id if self.id_issued else 'Not issued yet'
+
     def __str__(self):
-        return f"{self.f_fname} {self.f_lname} - {self.f_branch}({self.Faculty_id})"
+        return f"{self.f_fname} {self.f_lname} - {self.f_branch}({self.display_id})"
 
 
 class SuperAdminConfig(models.Model):
@@ -264,7 +360,29 @@ class File(models.Model):
     class Meta:
         db_table = 'file_table'
     
-class cefacaulty(models.Model):
+class StaffProfileDetails(models.Model):
+    """Extra profile details shown when a faculty photo is clicked."""
+    education = models.TextField(blank=True, default='')   # JSON, see djangoapp/education.py
+    subjects_taught = models.TextField(blank=True, default='')
+    journals = models.TextField(blank=True, default='')
+    # DD/MM/YYYY; used to order staff by seniority on the department page.
+    join_date = models.CharField(max_length=20, blank=True, default='')
+
+    class Meta:
+        abstract = True
+
+    @property
+    def education_rows(self):
+        from djangoapp import education
+        return education.rows(self.education)
+
+    @property
+    def education_form_rows(self):
+        from djangoapp import education
+        return education.form_rows(self.education)
+
+
+class cefacaulty(StaffProfileDetails):
     images =models.FileField(upload_to='images/',null=True ,blank = True)
     Name=models.CharField(max_length=255)
     Position=models.CharField(max_length=255)
@@ -273,7 +391,7 @@ class cefacaulty(models.Model):
     def __str__(self):
         return self.Name  
     
-class csefacaulty(models.Model):
+class csefacaulty(StaffProfileDetails):
     images =models.FileField(upload_to='images/',null=True ,blank = True)
     Name=models.CharField(max_length=255)
     Position=models.CharField(max_length=255)
@@ -377,7 +495,7 @@ class attendance_faculty(models.Model):
     def __str__(self):
         return f"{self.Student_name}-{self.Semester}-{self.Branch}"
 
-class ecefaculty(models.Model):
+class ecefaculty(StaffProfileDetails):
     images =models.FileField(upload_to='images/',null=True ,blank = True)
     Name=models.CharField(max_length=255)
     Position=models.CharField(max_length=255)
@@ -386,16 +504,7 @@ class ecefaculty(models.Model):
     def __str__(self):
         return self.Name  
     
-class mefaculty(models.Model):
-    images =models.FileField(upload_to='images/',null=True ,blank = True)
-    Name=models.CharField(max_length=255)
-    Position=models.CharField(max_length=255)
-    Qualification = models.CharField(max_length=255)
-    
-    def __str__(self):
-        return self.Name  
-
-class eeefaculty(models.Model):
+class mefaculty(StaffProfileDetails):
     images =models.FileField(upload_to='images/',null=True ,blank = True)
     Name=models.CharField(max_length=255)
     Position=models.CharField(max_length=255)
@@ -404,7 +513,7 @@ class eeefaculty(models.Model):
     def __str__(self):
         return self.Name  
 
-class asfaculty(models.Model):
+class eeefaculty(StaffProfileDetails):
     images =models.FileField(upload_to='images/',null=True ,blank = True)
     Name=models.CharField(max_length=255)
     Position=models.CharField(max_length=255)
@@ -412,3 +521,83 @@ class asfaculty(models.Model):
     
     def __str__(self):
         return self.Name  
+
+class asfaculty(StaffProfileDetails):
+    images =models.FileField(upload_to='images/',null=True ,blank = True)
+    Name=models.CharField(max_length=255)
+    Position=models.CharField(max_length=255)
+    Qualification = models.CharField(max_length=255)
+    
+    def __str__(self):
+        return self.Name  
+
+class DeskMessage(models.Model):
+    """Principal's Desk / HoD's Desk message published from the admin portal."""
+    # 'principal' or a department code: CSE, CE, EC, EEE, ME, AS
+    desk = models.CharField(max_length=20, unique=True)
+    name = models.CharField(max_length=255)
+    designation = models.CharField(max_length=255, blank=True, default='')
+    message = models.TextField(blank=True, default='')
+    photo = models.FileField(upload_to='images/', null=True, blank=True)
+    is_published = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.desk}: {self.name}"
+
+
+class DeptStaff(StaffProfileDetails):
+    """Faculty profile shown on a department page (departments without their own staff table)."""
+    dept = models.CharField(max_length=6)
+    images = models.FileField(upload_to='images/', null=True, blank=True)
+    Name = models.CharField(max_length=255)
+    Position = models.CharField(max_length=255)
+    Qualification = models.CharField(max_length=255, blank=True, default='')
+
+    def __str__(self):
+        return f"{self.Name} ({self.dept})"
+
+
+PROGRAMME_LEVELS = (('UG', 'UG (Undergraduate)'), ('PG', 'PG (Postgraduate)'), ('PHD', 'Ph.D. (Research)'))
+
+
+class Programme(models.Model):
+    """A UG or PG programme offered by a department."""
+    dept_code = models.CharField(max_length=6)          # main department
+    shared_depts = models.CharField(max_length=80, blank=True, default='')   # other departments, e.g. "EC,EIE"
+    level = models.CharField(max_length=3, choices=PROGRAMME_LEVELS, default='UG')
+    name = models.CharField(max_length=255)
+    duration = models.CharField(max_length=40, blank=True, default='')
+    intake = models.CharField(max_length=40, blank=True, default='')
+    description = models.TextField(blank=True, default='')
+    subjects = models.TextField(blank=True, default='')   # one per line
+    syllabus = models.FileField(upload_to='syllabus/', blank=True, null=True)   # syllabus PDF
+    order = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'name']
+
+    @property
+    def level_label(self):
+        return 'Ph.D.' if self.level == 'PHD' else self.level
+
+    @property
+    def shared_codes(self):
+        return [c.strip() for c in (self.shared_depts or '').split(',') if c.strip()]
+
+    @property
+    def dept_codes(self):
+        """Every department that offers this programme (main department first)."""
+        return [self.dept_code] + [c for c in self.shared_codes if c != self.dept_code]
+
+    @classmethod
+    def for_dept(cls, code):
+        """Programmes offered by a department, including ones shared with other departments."""
+        return [p for p in cls.objects.all() if code in p.dept_codes]
+
+    @property
+    def subject_list(self):
+        return [s.strip() for s in (self.subjects or '').splitlines() if s.strip()]
+
+    def __str__(self):
+        return f"{self.level} · {self.name} ({', '.join(self.dept_codes)})"

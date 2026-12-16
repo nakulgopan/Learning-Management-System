@@ -1,0 +1,25 @@
+{# Expects: steps (list from faculty_login.approval_steps) #}
+<div class="rs-steps">
+  {% for s in steps %}
+    <div class="rs-step">
+      <span class="rs-role">{{ s.role }}</span>
+      <span class="rs-badge rs-{{ s.css }}">{{ s.label }}</span>
+      {% if s.by %}<small>by {{ s.by }}</small>{% endif %}
+      {% if s.at %}<small>{{ s.at|date:"d M Y, H:i" }}</small>{% endif %}
+      {% if s.note %}<small class="rs-note">“{{ s.note }}”</small>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+<style>
+  .rs-steps { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .rs-step { display: flex; flex-direction: column; gap: 0.15rem; min-width: 110px; font-size: 0.85rem; }
+  .rs-role { font-weight: 700; color: #15202b; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .rs-step small { color: #5c6b7a; font-size: 0.76rem; line-height: 1.3; }
+  .rs-note { font-style: italic; }
+  .rs-badge { display: inline-block; width: fit-content; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+  .rs-ok { background: #e3f5ea; color: #136c3b; }
+  .rs-bad { background: #fde8e6; color: #b42318; }
+  .rs-wait { background: #fff3d6; color: #8a5a00; }
+  .rs-skip { background: #eef1f4; color: #5c6b7a; }
+  .rs-idle { background: #f3f5f7; color: #7a8794; }
+</style>

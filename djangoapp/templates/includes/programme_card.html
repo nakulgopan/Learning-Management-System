@@ -1,0 +1,13 @@
+<div class="prog-card">
+  <h3>{{ p.name }}</h3>
+  <div class="prog-meta">
+    <span class="prog-chip">{{ p.level_label }}</span>
+    {% if p.duration %}<span class="prog-chip">{{ p.duration }}</span>{% endif %}
+    {% if p.intake %}<span class="prog-chip">Intake {{ p.intake }}</span>{% endif %}
+  </div>
+  {% if p.syllabus %}<p><a class="prog-syllabus" href="{{ p.syllabus.url }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf"></i> Download syllabus (PDF)</a></p>{% endif %}
+  {% if p.description %}<p>{{ p.description|linebreaksbr }}</p>{% endif %}
+  {% if p.subject_list %}
+    <ul>{% for s in p.subject_list %}<li>{{ s }}</li>{% endfor %}</ul>
+  {% endif %}
+</div>

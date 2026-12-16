@@ -73,10 +73,9 @@
             {{ form.f_branch }}
           </div>
           <div class="auth-reg-field">
-            <label for="{{ form.Faculty_id.id_for_label }}">Faculty ID</label>
-            {{ form.Faculty_id }}
-            <small style="color:#5c6b7a;">Format: KDR/&lt;BRANCH&gt;/&lt;4-digit&gt; e.g. KDR/CSE/0042</small>
-            {% if form.Faculty_id.errors %}<small style="color:#b42318;">{{ form.Faculty_id.errors|striptags }}</small>{% endif %}
+            <label>Faculty ID</label>
+            <input type="text" value="Issued after HoD, Principal and Admin approval" disabled>
+            <small style="color:#5c6b7a;">Format F-KDR-001CS — issued automatically.</small>
           </div>
           <div class="auth-reg-field">
             <label for="{{ form.employment.id_for_label }}">Employment type</label>
@@ -84,8 +83,9 @@
             {% if form.employment.errors %}<small style="color:#b42318;">{{ form.employment.errors|striptags }}</small>{% endif %}
           </div>
           <div class="auth-reg-field">
-            <label for="{{ form.join_date.id_for_label }}">Join date</label>
+            <label for="{{ form.join_date.id_for_label }}">Join date (DD/MM/YYYY)</label>
             {{ form.join_date }}
+            {% if form.join_date.errors %}<small style="color:#b42318;">{{ form.join_date.errors|striptags }}</small>{% endif %}
           </div>
           <div class="auth-reg-field">
             <label for="{{ form.role.id_for_label }}">Role</label>
@@ -103,12 +103,14 @@
         <h2 class="auth-reg-section-title">Account</h2>
         <div class="auth-reg-grid">
           <div class="auth-reg-field">
-            <label for="{{ form.f_username.id_for_label }}">Username</label>
-            {{ form.f_username }}
+            <label>Sign-in ID</label>
+            <input type="text" value="Your email address" disabled>
+            <small style="color:#5c6b7a;">You will sign in with your email and password.</small>
           </div>
           <div class="auth-reg-field">
             <label for="{{ form.f_password.id_for_label }}">Password</label>
             {{ form.f_password }}
+            {% if form.f_password.errors %}<small style="color:#b42318;">{{ form.f_password.errors|striptags }}</small>{% endif %}
           </div>
         </div>
       </section>

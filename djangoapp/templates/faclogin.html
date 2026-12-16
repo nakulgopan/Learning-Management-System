@@ -39,17 +39,19 @@
         {% csrf_token %}
 
         <div class="fl-field">
-          <label for="faculty-username">Username</label>
+          <label for="faculty-email">Email ID</label>
           <div class="control">
             <input
-              id="faculty-username"
-              type="text"
-              name="username"
-              placeholder="Enter your faculty username"
+              id="faculty-email"
+              type="email"
+              name="email"
+              placeholder="name@geckdr.ac.in"
               required
               autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
             >
-            <i class="bx bxs-user" aria-hidden="true"></i>
+            <i class="bx bxs-envelope" aria-hidden="true"></i>
           </div>
         </div>
 
@@ -85,7 +87,7 @@
         <button type="submit" class="fl-submit">Continue to portal</button>
 
         <p class="fl-foot">
-          New faculty member? <a href="{% url 'Faculty' %}">Create an account</a>
+          New faculty member? <a href="{% url 'faculty_secret' %}">Create an account</a>
         </p>
       </form>
     </div>

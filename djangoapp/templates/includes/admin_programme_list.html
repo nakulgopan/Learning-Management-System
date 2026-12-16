@@ -1,0 +1,85 @@
+{# Expects: title, level (UG|PG), items, dept (code) #}
+<div class="admin-panel">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-right:1rem;">
+    <h2>{{ title }} <small style="font-weight:500;color:#5c6b7a;">({{ items|length }})</small></h2>
+    <button type="button" class="admin-btn" onclick="var f=document.getElementById('add-{{ level }}'); f.hidden=!f.hidden; if(!f.hidden){f.querySelector('input[name=name]').focus();}">
+      + Add {% if level == 'PHD' %}Ph.D.{% else %}{{ level }}{% endif %} programme
+    </button>
+  </div>
+
+  <div id="add-{{ level }}" hidden style="padding:0.5rem 1rem 1rem;border-top:1px solid rgba(26,35,50,0.1);">
+    <form method="POST" class="admin-form-grid" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add">
+      <input type="hidden" name="dept" value="{{ dept }}">
+      <input type="hidden" name="level" value="{{ level }}">
+      <div class="full"><label>Programme name</label>
+        <input type="text" name="name" required placeholder="{% if level == 'UG' %}e.g. B.Tech in Cybersecurity{% elif level == 'PG' %}e.g. M.Tech in Power Systems{% else %}e.g. Ph.D. in Computer Science and Engineering{% endif %}">
+      </div>
+      <div><label>Duration</label><input type="text" name="duration" placeholder="{% if level == 'UG' %}4 years{% elif level == 'PG' %}2 years{% else %}Minimum 3 years{% endif %}"></div>
+      <div><label>Intake (seats)</label><input type="text" name="intake" placeholder="e.g. 18"></div>
+      <div class="full"><label>Description (optional)</label><textarea name="description" rows="2"></textarea></div>
+      <div class="full"><label>Subjects / specialisations (one per line)</label><textarea name="subjects" rows="4" placeholder="One subject per line"></textarea></div>
+      <div class="full"><label>Also offered by (shared programme - shown once in the university course list)</label>
+        <div class="check-grid">
+          {% for d in departments %}{% if d.code != dept %}
+            <label><input type="checkbox" name="shared" value="{{ d.code }}"> {{ d.name }}</label>
+          {% endif %}{% endfor %}
+        </div>
+      </div>
+      <div class="full"><label>Syllabus PDF (optional)</label><input type="file" name="syllabus" accept="application/pdf"></div>
+      <div><label>Display order</label><input type="number" name="order" value="0"></div>
+      <div class="full form-actions">
+        <button class="admin-btn" type="submit">Save {% if level == 'PHD' %}Ph.D.{% else %}{{ level }}{% endif %} programme</button>
+        <button class="admin-btn" type="button" style="background:#5c6b7a;" onclick="document.getElementById('add-{{ level }}').hidden=true;">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  {% for p in items %}
+    <details style="border-top:1px solid rgba(26,35,50,0.1);padding:0.7rem 1rem;">
+      <summary style="cursor:pointer;font-weight:700;">
+        {{ p.name }}
+        <small style="font-weight:500;color:#5c6b7a;">{% if p.shared_codes %} · shared: {{ p.shared_depts }}{% endif %}{% if p.duration %} · {{ p.duration }}{% endif %}{% if p.intake %} · intake {{ p.intake }}{% endif %}</small>
+      </summary>
+      <form method="POST" class="admin-form-grid" style="margin-top:0.8rem;" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update">
+        <input type="hidden" name="dept" value="{{ dept }}">
+        <input type="hidden" name="programme_id" value="{{ p.pk }}">
+        <div>
+          <label>Level</label>
+          <select name="level"><option value="UG" {% if p.level == 'UG' %}selected{% endif %}>UG</option><option value="PG" {% if p.level == 'PG' %}selected{% endif %}>PG</option><option value="PHD" {% if p.level == 'PHD' %}selected{% endif %}>Ph.D.</option></select>
+        </div>
+        <div><label>Programme name</label><input type="text" name="name" value="{{ p.name }}" required></div>
+        <div><label>Duration</label><input type="text" name="duration" value="{{ p.duration }}"></div>
+        <div><label>Intake (seats)</label><input type="text" name="intake" value="{{ p.intake }}"></div>
+        <div class="full"><label>Description</label><textarea name="description" rows="2">{{ p.description }}</textarea></div>
+        <div class="full"><label>Subjects / specialisations (one per line)</label><textarea name="subjects" rows="4">{{ p.subjects }}</textarea></div>
+      <div class="full"><label>Also offered by (shared programme - shown once in the university course list)</label>
+          <div class="check-grid">
+            {% for d in departments %}{% if d.code != p.dept_code %}
+              <label><input type="checkbox" name="shared" value="{{ d.code }}" {% if d.code in p.shared_codes %}checked{% endif %}> {{ d.name }}</label>
+            {% endif %}{% endfor %}
+          </div>
+        </div>
+        <div class="full"><label>Syllabus PDF</label>
+          {% if p.syllabus %}<div class="file-note"><a href="{{ p.syllabus.url }}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> Current syllabus (PDF)</a> <label class="check-inline"><input type="checkbox" name="remove_syllabus" value="1"> Remove</label></div>{% endif %}
+          <input type="file" name="syllabus" accept="application/pdf"></div>
+        <div><label>Display order</label><input type="number" name="order" value="{{ p.order }}"></div>
+        <div class="full form-actions">
+          <button class="admin-btn" type="submit">Save</button>
+        </div>
+      </form>
+      <form method="POST" style="margin-top:0.5rem;" onsubmit="return confirm('Remove this programme?');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="dept" value="{{ dept }}">
+        <input type="hidden" name="programme_id" value="{{ p.pk }}">
+        <button class="admin-btn admin-btn-danger" type="submit">Delete</button>
+      </form>
+    </details>
+  {% empty %}
+    <p class="admin-empty">No {% if level == 'PHD' %}Ph.D.{% else %}{{ level }}{% endif %} programmes yet. Use the Add button above.</p>
+  {% endfor %}
+</div>

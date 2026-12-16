@@ -43,6 +43,23 @@
         <h3>Applications</h3>
         <p>Review student application requests.</p>
       </a>
+      <a class="fp-card" href="{% url 'faculty_profile_correction' %}">
+        <div class="icon"><i class="bi bi-person-gear"></i></div>
+        <h3>Profile correction</h3>
+        <p>Request updates to your photo or details.</p>
+      </a>
+      {% if request.session.f_special == 'HoD' or request.session.f_special == 'Principal' %}
+      <a class="fp-card" href="{% url 'faculty_registration_approvals' %}">
+        <div class="icon"><i class="bi bi-person-check"></i></div>
+        <h3>Registration approvals</h3>
+        <p>Approve new faculty registrations.</p>
+      </a>
+      <a class="fp-card" href="{% url 'faculty_correction_approvals' %}">
+        <div class="icon"><i class="bi bi-patch-check"></i></div>
+        <h3>Profile approvals</h3>
+        <p>Approve faculty profile corrections.</p>
+      </a>
+      {% endif %}
     </div>
   </div>
 </section>

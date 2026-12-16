@@ -22,6 +22,12 @@
       </div>
     </header>
 
+    {% if messages %}
+      {% for message in messages %}
+        <div style="margin-bottom:1rem;padding:0.75rem 1rem;border-radius:10px;{% if message.tags == 'error' %}background:#fde8e8;color:#b42318;{% else %}background:#e8f6ef;color:#0b5c3d;{% endif %}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
     <article class="sp-panel">
       <div class="sp-panel-head">
         <h2>Application requests</h2>
@@ -30,7 +36,7 @@
         {% for new in details %}
           <div class="sp-actions">
             <button type="button" class="sp-btn" data-bs-toggle="modal" data-bs-target="#newSemesterModal{{ forloop.counter }}">
-              Open Semester Form for {{ new.s_fname }}
+              <i class="bi bi-plus-lg"></i> New application
             </button>
           </div>
 
@@ -40,7 +46,7 @@
                 <tr>
                   <th>Request</th>
                   <th>Semester</th>
-                  <th>Status / Courses</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -48,7 +54,7 @@
                   <tr>
                     <td><strong>{{ req.Subject }}</strong></td>
                     <td>{{ req.Semester }}</td>
-                    <td>{{ new.Courses }}</td>
+                    <td>Submitted</td>
                   </tr>
                 {% empty %}
                   <tr>
@@ -123,12 +129,21 @@
                         </select>
                       </div>
                       <div class="col-md-6">
-                        <label for="Subject">Subject</label>
-                        <input type="text" class="form-control" id="Subject" name="Subject">
+                        <label for="Subject{{ forloop.counter }}">Application type</label>
+                        <select class="form-control app-type-select" id="Subject{{ forloop.counter }}" name="Subject" required data-target="{{ forloop.counter }}">
+                          <option value="" selected disabled>Select application type</option>
+                          {% for value, label in application_types %}
+                            <option value="{{ value }}">{{ label }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                      <div class="col-md-6 d-none" id="otherWrap{{ forloop.counter }}">
+                        <label for="other_subject{{ forloop.counter }}">Specify application</label>
+                        <input type="text" class="form-control" id="other_subject{{ forloop.counter }}" name="other_subject" placeholder="Type your request">
                       </div>
                       <div class="col-12">
-                        <label for="Details">Description</label>
-                        <textarea class="form-control" id="Details" name="Details" rows="3"></textarea>
+                        <label for="Details{{ forloop.counter }}">Reason / description</label>
+                        <textarea class="form-control" id="Details{{ forloop.counter }}" name="Details" rows="3" required placeholder="Briefly explain why you need this (e.g. lost ID card, admission to higher studies)"></textarea>
                       </div>
                     </div>
                   </div>
@@ -147,4 +162,18 @@
     </article>
   </div>
 </section>
+
+<script>
+  document.querySelectorAll('.app-type-select').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      var id = sel.getAttribute('data-target');
+      var wrap = document.getElementById('otherWrap' + id);
+      var input = document.getElementById('other_subject' + id);
+      var show = sel.value === 'Other';
+      wrap.classList.toggle('d-none', !show);
+      input.required = show;
+      if (!show) input.value = '';
+    });
+  });
+</script>
 {% endblock %}

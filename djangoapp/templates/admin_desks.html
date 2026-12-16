@@ -1,0 +1,120 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<div class="admin-page admin-shell">
+  {% include 'includes/admin_side.html' with admin_username=admin_username active='desks' %}
+
+  <section class="admin-main">
+    <h1>HoD &amp; Principal Desk</h1>
+    <p class="lead">Publish the message shown on the Principal's Desk page and on each department's HoD's Desk page.</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="{% if 'error' in message.tags %}admin-alert{% else %}admin-success{% endif %}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="admin-panel">
+      <h2>Choose desk</h2>
+      <div style="padding:1rem;display:flex;flex-wrap:wrap;gap:0.5rem;">
+        {% for key, label, saved in desks %}
+          <a class="admin-btn" style="{% if selected != key %}background:#5c6b7a;{% endif %}" href="{% url 'admin_desks' %}?desk={{ key }}">
+            {{ label }}{% if saved %} {% if saved.is_published %}✓{% else %}(draft){% endif %}{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <h2>{{ selected_label }}
+        {% if entry %}<small style="font-weight:500;color:#5c6b7a;"> — {% if entry.is_published %}published{% else %}draft{% endif %}</small>
+        {% else %}<small style="font-weight:500;color:#5c6b7a;"> — showing default text</small>{% endif %}
+      </h2>
+
+      <form method="POST" enctype="multipart/form-data" class="admin-form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save">
+        <input type="hidden" name="desk" value="{{ selected }}">
+
+        <div class="full">
+          <label for="faculty_id">Fill from a registered faculty account (optional)</label>
+          <select id="faculty_id" name="faculty_id">
+            <option value="">— choose —</option>
+            {% for f in candidates %}
+              <option value="{{ f.pk }}"
+                data-name="{% if f.title and f.title != 'Select' %}{{ f.title }} {% endif %}{{ f.f_fname }} {{ f.f_lname }}"
+                data-designation="{% if f.special_responsibility == 'Principal' %}Principal{% elif f.special_responsibility == 'HoD' %}Head of Department{% elif f.role != 'Select' %}{{ f.role }}{% endif %}{% if f.qualification != 'Select' %} · {{ f.qualification }}{% endif %}">
+                {% if f.title and f.title != 'Select' %}{{ f.title }} {% endif %}{{ f.f_fname }} {{ f.f_lname }}
+                ({% if f.special_responsibility != 'None' %}{{ f.special_responsibility }}{% else %}{{ f.role }}{% endif %} · {{ f.f_branch }})
+              </option>
+            {% endfor %}
+          </select>
+          <small style="color:#5c6b7a;">Picks the name, designation and (if you upload no photo) the account photo.</small>
+        </div>
+
+        <div>
+          <label for="name">Name</label>
+          <input id="name" type="text" name="name" required value="{{ entry.name }}" placeholder="e.g. Dr. Mallika Vasudev">
+        </div>
+        <div>
+          <label for="designation">Designation</label>
+          <input id="designation" type="text" name="designation" value="{{ entry.designation }}" placeholder="e.g. Head of Department · Associate Professor">
+        </div>
+
+        <div class="full">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="9" required placeholder="Write the desk message. Leave a blank line between paragraphs.">{{ entry.message }}</textarea>
+        </div>
+
+        <div class="full">
+          <label for="photo">Photo {% if entry.photo %}(current photo kept unless you upload a new one){% endif %}</label>
+          {% if entry.photo %}
+            <img src="{{ entry.photo.url }}" alt="Current photo" style="display:block;width:90px;height:110px;object-fit:cover;object-position:center 15%;border-radius:10px;margin-bottom:0.5rem;">
+          {% endif %}
+          <input id="photo" type="file" name="photo" accept="image/*">
+        </div>
+
+        <div class="full">
+          <label style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="checkbox" name="is_published" {% if not entry or entry.is_published %}checked{% endif %} style="width:auto;">
+            Publish on the website (untick to keep it as a draft)
+          </label>
+        </div>
+
+        <div class="full" style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button class="admin-btn" type="submit">{% if entry %}Update &amp; save{% else %}Publish{% endif %}</button>
+          <a class="admin-btn" style="background:#5c6b7a;" target="_blank" href="{{ public_url }}">View public page</a>
+        </div>
+      </form>
+
+      {% if entry %}
+      <form method="POST" style="padding:0 1rem 1rem;" onsubmit="return confirm('Remove this message and show the default text again?');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="desk" value="{{ selected }}">
+        <button class="admin-btn admin-btn-danger" type="submit">Remove published message</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var select = document.getElementById('faculty_id');
+  var name = document.getElementById('name');
+  var designation = document.getElementById('designation');
+  if (!select) return;
+  select.addEventListener('change', function () {
+    var opt = select.options[select.selectedIndex];
+    if (!opt || !opt.value) return;
+    name.value = opt.getAttribute('data-name') || '';
+    designation.value = opt.getAttribute('data-designation') || '';
+  });
+})();
+</script>
+{% endblock %}

@@ -43,18 +43,18 @@
       </div>
       <div class="dept-panel-body">
         <div class="dept-grid">
-          <div class="dept-card">
-            <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:0.75rem;">
+          <div class="dept-card gb-person">
+            <div class="gb-avatar" aria-hidden="true">DB</div>
             <h3>D.B. Das</h3>
             <p>Chairman · Minister of Higher Education</p>
           </div>
-          <div class="dept-card">
-            <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:0.75rem;">
+          <div class="dept-card gb-person">
+            <div class="gb-avatar" aria-hidden="true">PK</div>
             <h3>Dr. P.K. Ramdas</h3>
             <p>Vice Chairman · Department Head</p>
           </div>
-          <div class="dept-card">
-            <img src="{% static 'my_apps/images/Gemini_Generated_Image_ac67zbac67zbac67.jpg' %}" alt="Principal" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:0.75rem;">
+          <div class="dept-card gb-person">
+            <img class="gb-photo" src="{% static 'my_apps/images/Gemini_Generated_Image_ac67zbac67zbac67.jpg' %}" alt="Dr. Priyadarshini N., Principal">
             <h3>Dr. Priyadarshini N.</h3>
             <p>Principal · GEC Kaadoor</p>
           </div>
@@ -63,4 +63,31 @@
     </article>
   </div>
 </section>
+
+<style>
+  .gb-person { text-align: center; }
+  .gb-avatar,
+  .gb-photo {
+    width: 128px;
+    height: 128px;
+    margin: 0 auto 0.85rem;
+    border-radius: 50%;
+    display: block;
+  }
+  .gb-avatar {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #15202b, #1f8a5b);
+    color: #fff;
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .gb-photo {
+    object-fit: cover;
+    object-position: center top;
+    border: 3px solid #e6f2ec;
+  }
+</style>
 {% endblock %}

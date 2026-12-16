@@ -1,0 +1,125 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/admin-portal.css' %}?v=3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+  .uni-tabs { display:flex; flex-wrap:wrap; gap:0.5rem; padding:1rem 1rem 0; }
+  .uni-tab { border:1px solid #cfd8e3; background:#fff; color:#17324d; border-radius:10px; padding:0.6rem 1rem; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:0.5rem; }
+  .uni-tab small { font-weight:500; color:#5c6b7a; }
+  .uni-tab.active { background:#17593b; border-color:#17593b; color:#fff; }
+  .uni-tab.active small { color:#d8efe3; }
+  .uni-level { display:none; }
+  .uni-level.active { display:block; }
+  .uni-level-head { padding:1rem; color:#5c6b7a; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; }
+  .uni-level-head strong { color:#17324d; }
+  .uni-badge { display:inline-block; border-radius:999px; padding:0.15rem 0.6rem; font-size:0.8rem; font-weight:600; }
+  .uni-badge.ok { background:#e3f4ea; color:#17593b; }
+  .uni-badge.no { background:#fff1dc; color:#a15c00; }
+</style>
+
+<div class="admin-page admin-shell">
+  {% include 'includes/admin_side.html' with admin_username=admin_username active='university' %}
+
+  <section class="admin-main">
+    <h1>University ({{ short }})</h1>
+    <p class="lead">{{ university }} - manage the syllabus PDFs shown on the University pages and on every department's Programmes page.</p>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="{% if 'error' in message.tags %}admin-alert{% else %}admin-success{% endif %}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="admin-stats">
+      <div class="admin-stat"><div class="label">Programmes</div><div class="value">{{ total }}</div></div>
+      <div class="admin-stat"><div class="label">Syllabus uploaded</div><div class="value">{{ uploaded }}</div></div>
+      <div class="admin-stat"><div class="label">Syllabus pending</div><div class="value">{{ pending }}</div></div>
+    </div>
+
+    <div class="admin-panel">
+      <h2>University pages</h2>
+      <div style="padding:1rem;display:flex;flex-wrap:wrap;gap:0.5rem;">
+        {% for slug, label, icon in sections %}
+          <a class="admin-btn" target="_blank" href="{% if slug == 'about' %}{% url 'university' %}{% else %}{% url 'university_section' slug %}{% endif %}"><i class="bi {{ icon }}"></i> {{ label }}</a>
+        {% endfor %}
+        <a class="admin-btn" style="background:#5c6b7a;" href="{% url 'admin_programmes' %}"><i class="bi bi-plus-circle"></i> Add / edit programmes</a>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <h2>Syllabus upload</h2>
+      <div style="padding:0 1rem;color:#5c6b7a;">Pick UG, PG or Ph.D., choose a PDF for a programme and press <strong>Upload</strong>. Uploading again replaces the old file.</div>
+
+      <div class="uni-tabs" role="tablist">
+        {% for g in groups %}
+          <button type="button" class="uni-tab{% if g.code == tab %} active{% endif %}" data-level="{{ g.code }}" role="tab">
+            <i class="bi {{ g.icon }}"></i> {% if g.code == 'PHD' %}Ph.D.{% else %}{{ g.code }}{% endif %}
+            <small>{{ g.uploaded }}/{{ g.total }} uploaded</small>
+          </button>
+        {% endfor %}
+      </div>
+
+      {% for g in groups %}
+      <div class="uni-level{% if g.code == tab %} active{% endif %}" data-level="{{ g.code }}">
+        <div class="uni-level-head">
+          <span><strong>{{ g.label }}</strong> - {{ g.total }} programme{{ g.total|pluralize }}</span>
+          <span>{{ g.uploaded }} uploaded, {{ g.total }} total</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead><tr><th>Department</th><th>Programme</th><th>Duration</th><th>Seats</th><th>Syllabus</th><th>Upload PDF</th></tr></thead>
+            <tbody>
+              {% for r in g.rows %}
+              <tr>
+                <td>{{ r.depts }}</td>
+                <td><strong>{{ r.p.name }}</strong></td>
+                <td>{{ r.p.duration|default:"-" }}</td>
+                <td>{{ r.p.intake|default:"-" }}</td>
+                <td>
+                  {% if r.p.syllabus %}
+                    <span class="uni-badge ok">Uploaded</span><br>
+                    <a href="{{ r.p.syllabus.url }}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> View PDF</a>
+                  {% else %}
+                    <span class="uni-badge no">Not uploaded</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form method="POST" enctype="multipart/form-data" style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+                    {% csrf_token %}
+                    <input type="hidden" name="programme_id" value="{{ r.p.pk }}">
+                    <input type="hidden" name="tab" value="{{ g.code }}">
+                    <input type="file" name="syllabus" accept="application/pdf,.pdf" required style="max-width:230px;">
+                    <button class="admin-btn" type="submit" name="action" value="upload">{% if r.p.syllabus %}Replace{% else %}Upload{% endif %}</button>
+                    {% if r.p.syllabus %}<button class="admin-btn admin-btn-danger" type="submit" name="action" value="remove" formnovalidate onclick="return confirm('Remove this syllabus?');">Remove</button>{% endif %}
+                  </form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="admin-empty">No {{ g.label }} programmes yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    var tabs = document.querySelectorAll('.uni-tab');
+    var levels = document.querySelectorAll('.uni-level');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var code = tab.getAttribute('data-level');
+        tabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+        levels.forEach(function (l) { l.classList.toggle('active', l.getAttribute('data-level') === code); });
+        if (history.replaceState) history.replaceState(null, '', '?tab=' + code);
+      });
+    });
+  })();
+</script>
+{% endblock %}

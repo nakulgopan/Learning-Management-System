@@ -11,7 +11,7 @@
 
   <section class="admin-main">
     <h1>Edit faculty</h1>
-    <p class="lead">{{ faculty.f_fname }} {{ faculty.f_lname }} · {{ faculty.Faculty_id }}</p>
+    <p class="lead">{{ faculty.f_fname }} {{ faculty.f_lname }} · {{ faculty.display_id }}</p>
 
     {% if messages %}
       {% for message in messages %}
@@ -47,6 +47,15 @@
             <div class="auth-reg-field"><label>Join date</label>{{ form.join_date }}</div>
             <div class="auth-reg-field"><label>Role</label>{{ form.role }}</div>
             <div class="auth-reg-field"><label>Special responsibility</label>{{ form.special_responsibility }}</div>
+          </div>
+        </section>
+
+        <section class="auth-reg-section">
+          <h2 class="auth-reg-section-title">Profile details (shown when the photo is clicked on the faculty page)</h2>
+          <div class="auth-reg-grid">
+            <div class="auth-reg-field full"><label>Education</label>{% include 'includes/education_inputs.html' with rows=faculty.education_form_rows %}</div>
+            <div class="auth-reg-field full"><label>Subjects teaching</label>{{ form.subjects_taught }}</div>
+            <div class="auth-reg-field full"><label>Journals</label>{{ form.journals }}</div>
           </div>
         </section>
 

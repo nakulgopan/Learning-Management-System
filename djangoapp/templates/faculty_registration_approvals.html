@@ -1,0 +1,116 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/faculty-portal.css' %}?v=6">
+
+<section class="fp">
+  <div class="fp-wrap">
+    <header class="fp-hero">
+      <div class="fp-hero-left">
+        <img src="{% if profile_picture %}{{ profile_picture }}{% else %}{% static 'my_apps/images/geckadoor.jpg' %}{% endif %}" alt="Profile">
+        <div>
+          <p class="eyebrow">Faculty portal</p>
+          <h1>Registration approvals</h1>
+          <p>
+            {% if can_approve %}
+              Reviewing new faculty registrations as {{ approver_role }}.
+            {% else %}
+              Only the HoD or Principal can approve registrations.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <ul class="fp-steps">
+      <li {% if stage == 'pending_hod' %}class="is-active"{% endif %}>HoD</li>
+      <li {% if stage == 'pending_principal' %}class="is-active"{% endif %}>Principal</li>
+      <li>Admin</li>
+    </ul>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="fp-panel" style="padding:0.75rem 1rem;color:#0b5c3d;background:#e8f6ef;">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% if not can_approve %}
+      <div class="fp-panel"><p class="fp-empty">Your account has no HoD/Principal responsibility, so there is nothing to approve here.</p></div>
+    {% else %}
+      <div class="fp-panel">
+        <div class="fp-panel-head"><h2>Waiting for {{ approver_role }}</h2></div>
+        <div class="fp-table-wrap">
+          {% if pending %}
+            <table class="fp-table">
+              <thead>
+                <tr>
+                  <th>Faculty</th>
+                  <th>ID / Branch</th>
+                  <th>Details</th>
+                  <th>Earlier notes</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for f in pending %}
+                  <tr>
+                    <td>
+                      <strong>{% if f.title != 'Select' %}{{ f.title }} {% endif %}{{ f.f_fname }} {{ f.f_lname }}</strong><br>
+                      <small>{{ f.f_email }}</small>
+                    </td>
+                    <td>{{ f.display_id }}<br><small>{{ f.f_branch }}</small></td>
+                    <td>
+                      {{ f.role }}{% if f.special_responsibility != 'None' %} · requests {{ f.special_responsibility }}{% endif %}<br>
+                      <small>{{ f.employment }} · {{ f.qualification }} · joined {{ f.join_date }}</small>
+                    </td>
+                    <td><small>HoD: {{ f.approval_hod_note|default:"—" }}</small></td>
+                    <td>
+                      <form method="POST" style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                        {% csrf_token %}
+                        <input type="hidden" name="request_id" value="{{ f.id }}">
+                        <input type="text" name="note" placeholder="Note" style="min-width:120px;border:1px solid #d5e0d9;border-radius:8px;padding:0.35rem 0.55rem;">
+                        <button class="fp-btn" name="decision" value="approve" type="submit">Approve</button>
+                        <button class="fp-btn" style="background:#c0392b;" name="decision" value="reject" type="submit">Reject</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="fp-empty">No registrations waiting for {{ approver_role }}.</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if can_approve %}
+    <div class="fp-panel">
+      <div class="fp-panel-head"><h2>Registration history</h2></div>
+      <div class="fp-table-wrap">
+        {% if history %}
+          <table class="fp-table">
+            <thead>
+              <tr><th>Faculty</th><th>Registered</th><th>Overall</th><th>HoD → Principal → Admin</th></tr>
+            </thead>
+            <tbody>
+              {% for f in history %}
+                <tr>
+                  <td><strong>{{ f.f_fname }} {{ f.f_lname }}</strong><br><small>{{ f.f_branch }} · {{ f.display_id }}</small></td>
+                  <td>{{ f.registered_at|date:"d M Y, H:i" }}</td>
+                  <td>{{ f.get_approval_status_display }}</td>
+                  <td>{% include 'includes/registration_steps.html' with steps=f.approval_steps %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="fp-empty">No registrations in your history yet.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+<article class="dept-panel prog-panel" id="programmes-{{ dept_code }}">
+  <div class="dept-panel-head"><h2>Programmes</h2><p>Undergraduate{% if phd %}, postgraduate and Ph.D.{% else %} and postgraduate{% endif %} courses offered</p></div>
+  <div class="dept-panel-body">
+    <div class="prog-tabs" role="tablist">
+      <button type="button" class="prog-tab is-active" data-prog-tab="ug" role="tab">UG <small>({{ ug|length }})</small></button>
+      <button type="button" class="prog-tab" data-prog-tab="pg" role="tab">PG <small>({{ pg|length }})</small></button>
+      {% if phd %}<button type="button" class="prog-tab" data-prog-tab="phd" role="tab">Ph.D. <small>({{ phd|length }})</small></button>{% endif %}
+    </div>
+
+    <div class="prog-pane" data-prog-pane="ug">
+      {% for p in ug %}
+        {% include 'includes/programme_card.html' %}
+      {% empty %}
+        <div class="dept-empty">UG programme details will be updated soon.</div>
+      {% endfor %}
+    </div>
+    <div class="prog-pane" data-prog-pane="pg" hidden>
+      {% for p in pg %}
+        {% include 'includes/programme_card.html' %}
+      {% empty %}
+        <div class="dept-empty">PG programme details will be announced soon.</div>
+      {% endfor %}
+    </div>
+    {% if phd %}
+    <div class="prog-pane" data-prog-pane="phd" hidden>
+      {% for p in phd %}
+        {% include 'includes/programme_card.html' %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</article>
+
+<style>
+  .prog-tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: #eef3f0; margin-bottom: 1rem; }
+  .prog-tab { border: 0; background: transparent; padding: 0.45rem 1.3rem; border-radius: 999px; font: inherit; font-weight: 700; color: #5c6b7a; cursor: pointer; }
+  .prog-tab small { font-weight: 500; }
+  .prog-tab.is-active { background: #15202b; color: #fff; }
+  .prog-pane[hidden] { display: none; }
+  .prog-card { padding: 1rem 1.1rem; border: 1px solid rgba(26,35,50,0.12); border-radius: 12px; background: #fff; margin-bottom: 0.75rem; }
+  .prog-card h3 { margin: 0 0 0.3rem; font-size: 1.02rem; color: #15202b; }
+  .prog-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
+  .prog-chip { padding: 0.15rem 0.65rem; border-radius: 999px; background: #e3f5ea; color: #136c3b; font-size: 0.78rem; font-weight: 700; }
+  .prog-syllabus { display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.35rem 0.8rem; border-radius: 999px; background: #15202b; color: #fff !important; font-weight: 700; font-size: 0.85rem; text-decoration: none; }
+  .prog-syllabus:hover { background: #1f8a5b; }
+  .prog-card p { margin: 0.3rem 0 0; color: #5c6b7a; font-size: 0.92rem; }
+  .prog-card ul { margin: 0.5rem 0 0 1.1rem; padding: 0; color: #1a2332; font-size: 0.92rem; }
+</style>
+<script>
+(function () {
+  var root = document.getElementById('programmes-{{ dept_code }}');
+  if (!root) return;
+  var tabs = root.querySelectorAll('[data-prog-tab]');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+      root.querySelectorAll('[data-prog-pane]').forEach(function (pane) {
+        pane.hidden = pane.getAttribute('data-prog-pane') !== tab.getAttribute('data-prog-tab');
+      });
+    });
+  });
+})();
+</script>

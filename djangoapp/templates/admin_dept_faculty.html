@@ -67,7 +67,7 @@
 
   <section class="admin-main">
     <h1>Department Faculty</h1>
-    <p class="lead">Search and select a registered faculty name to add on the department page</p>
+    <p class="lead">Search and select a registered faculty name to add on the department page. The Principal and the department's HoD are shown on the page automatically.</p>
 
     {% if messages %}
       {% for message in messages %}
@@ -114,12 +114,14 @@
                   class="faculty-option"
                   data-id="{{ f.pk }}"
                   data-name="{% if f.title and f.title != 'Select' %}{{ f.title }} {% endif %}{{ f.f_fname }} {{ f.f_lname }}"
-                  data-role="{% if f.role != 'Select' %}{{ f.role }}{% endif %}"
+                  data-role="{% if f.special_responsibility == 'HoD' %}Head of Department{% elif f.special_responsibility == 'Principal' %}Principal{% elif f.role != 'Select' %}{{ f.role }}{% endif %}"
                   data-qualification="{% if f.qualification != 'Select' %}{{ f.qualification }}{% endif %}"
+                  data-joined="{{ f.join_date }}"
+                  data-education="{{ f.education }}"
                   data-search="{{ f.f_fname }} {{ f.f_lname }} {{ f.Faculty_id }} {{ f.f_username }}"
                 >
                   {% if f.title and f.title != 'Select' %}{{ f.title }} {% endif %}{{ f.f_fname }} {{ f.f_lname }}
-                  <span class="meta">{{ f.Faculty_id }} · {{ f.role }} · {{ f.f_branch }}</span>
+                  <span class="meta">{{ f.Faculty_id }} · {{ f.role }}{% if f.special_responsibility != 'None' %} · {{ f.special_responsibility }}{% endif %} · {{ f.f_branch }}</span>
                 </button>
               {% empty %}
                 <div class="faculty-search-empty">No registered faculty found for this department. Register faculty first, or switch department.</div>
@@ -131,7 +133,17 @@
 
         <div>
           <label for="Position">Position / Role</label>
-          <input id="Position" type="text" name="Position" required placeholder="Auto-filled from faculty">
+          <input id="Position" type="text" name="Position" required list="positionOptions" placeholder="Auto-filled from faculty">
+          <datalist id="positionOptions">
+            <option value="Principal">
+            <option value="Head of Department">
+            <option value="Professor">
+            <option value="Associate Professor">
+            <option value="Assistant Professor">
+            <option value="Lecturer">
+            <option value="Guest Faculty">
+            <option value="Lab Instructor">
+          </datalist>
         </div>
         <div>
           <label for="Qualification">Qualification</label>
@@ -140,6 +152,26 @@
         <div class="full">
           <label for="images">Photo (optional — uses faculty photo if empty)</label>
           <input id="images" type="file" name="images" accept="image/*">
+          <small style="color:#5c6b7a;">Use a clear front-facing photo; the face is kept in frame on the faculty page.</small>
+        </div>
+        <div>
+          <label for="join_date">Joining date (DD/MM/YYYY)</label>
+          <input id="join_date" type="text" name="join_date" placeholder="Auto-filled from faculty">
+          <small style="color:#5c6b7a;">Staff are listed by position, then earliest joining date.</small>
+        </div>
+        <div class="full"><h3 style="margin:0.5rem 0 0;font-size:1rem;">Profile details (shown when the photo is clicked)</h3></div>
+        <div class="full">
+          <label>Education</label>
+          <div id="addEducation">{% include 'includes/education_inputs.html' with rows=blank_education_rows %}</div>
+          <small style="color:#5c6b7a;">Fill only the degrees that apply. Left blank = copied from the faculty's own account.</small>
+        </div>
+        <div>
+          <label for="subjects_taught">Subjects teaching</label>
+          <textarea id="subjects_taught" name="subjects_taught" rows="2" placeholder="One subject per line"></textarea>
+        </div>
+        <div class="full">
+          <label for="journals">Journals</label>
+          <textarea id="journals" name="journals" rows="3" placeholder="One publication per line"></textarea>
         </div>
         <div class="full">
           <button class="admin-btn" type="submit">Add to department page</button>
@@ -174,12 +206,31 @@
                 <td>{{ s.Position }}</td>
                 <td>{{ s.Qualification }}</td>
                 <td>
+                  <button type="button" class="admin-btn" onclick="document.getElementById('edit-{{ s.pk }}').hidden = !document.getElementById('edit-{{ s.pk }}').hidden;">Details</button>
                   <form method="POST" style="display:inline;" onsubmit="return confirm('Remove this faculty from the department page?');">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="dept" value="{{ selected_dept }}">
                     <input type="hidden" name="staff_id" value="{{ s.pk }}">
                     <button class="admin-btn admin-btn-danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              <tr id="edit-{{ s.pk }}" hidden>
+                <td colspan="5">
+                  <form method="POST" enctype="multipart/form-data" class="admin-form-grid">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="dept" value="{{ selected_dept }}">
+                    <input type="hidden" name="staff_id" value="{{ s.pk }}">
+                    <div><label>Position</label><input type="text" name="Position" value="{{ s.Position }}"></div>
+                    <div><label>Qualification</label><input type="text" name="Qualification" value="{{ s.Qualification }}"></div>
+                    <div><label>Joining date (DD/MM/YYYY)</label><input type="text" name="join_date" value="{{ s.join_date }}"></div>
+                    <div class="full"><label>Education</label>{% include 'includes/education_inputs.html' with rows=s.education_form_rows %}</div>
+                    <div><label>Subjects teaching</label><textarea name="subjects_taught" rows="2">{{ s.subjects_taught }}</textarea></div>
+                    <div class="full"><label>Journals</label><textarea name="journals" rows="3">{{ s.journals }}</textarea></div>
+                    <div class="full"><label>Replace photo (optional)</label><input type="file" name="images" accept="image/*"></div>
+                    <div class="full"><button class="admin-btn" type="submit">Save details</button></div>
                   </form>
                 </td>
               </tr>
@@ -194,19 +245,7 @@
     <div class="admin-panel">
       <h2>Where it appears</h2>
       <div style="padding:1rem;color:#5c6b7a;">
-        {% if selected_dept == 'CSE' %}
-          Public page: <a href="{% url 'csefaculty' %}">/csefaculty/</a>
-        {% elif selected_dept == 'CE' %}
-          Public page: <a href="{% url 'cefaculty' %}">/cefaculty/</a>
-        {% elif selected_dept == 'EC' %}
-          Public page: <a href="{% url 'ecefaculty' %}">/ecefaculty/</a>
-        {% elif selected_dept == 'EEE' %}
-          Public page: <a href="{% url 'eeefaculty' %}">/eeefaculty/</a>
-        {% elif selected_dept == 'ME' %}
-          Public page: <a href="{% url 'mechanical' %}#faculty">/mechanical/#faculty</a>
-        {% else %}
-          Public page: <a href="{% url 'applied' %}#faculty">/appliedscience/#faculty</a>
-        {% endif %}
+        Public page: <a href="{{ public_url }}">{{ public_url }}</a>
       </div>
     </div>
   </section>
@@ -244,6 +283,20 @@
     search.value = btn.getAttribute('data-name') || '';
     position.value = btn.getAttribute('data-role') || '';
     qualification.value = btn.getAttribute('data-qualification') || '';
+    var joined = document.getElementById('join_date');
+    if (joined) joined.value = btn.getAttribute('data-joined') || '';
+    // Prefill the education table from the account (if it has one)
+    var box = document.getElementById('addEducation');
+    if (box) {
+      var data = {};
+      try { data = JSON.parse(btn.getAttribute('data-education') || '{}') || {}; } catch (e) { data = {}; }
+      ['UG', 'PG', 'PHD', 'POSTPHD'].forEach(function (lvl) {
+        ['subject', 'institution', 'year'].forEach(function (f) {
+          var input = box.querySelector('[name="edu_' + lvl + '_' + f + '"]');
+          if (input) input.value = ((data[lvl] || {})[f]) || '';
+        });
+      });
+    }
     closeList();
   }
 

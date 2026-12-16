@@ -45,6 +45,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'djangoapp.context_processors.department_menu',
             ],
         },
     },
@@ -92,5 +93,7 @@ SUPERADMIN_DEFAULT_SECRET = 'GEC-SUPER-2024'
 SUPERADMIN_DEFAULT_USERNAME = 'superadmin'
 SUPERADMIN_DEFAULT_PASSWORD = 'super@123'
 COLLEGE_EMAIL_DOMAIN = 'geckdr.ac.in'
+# Secret key staff must enter before the faculty registration form is shown.
+FACULTY_REGISTER_SECRET = os.environ.get('FACULTY_REGISTER_SECRET', 'GEC-FACULTY-2026')
 COLLEGE_INFO_EMAIL = 'info@geckdr.ac.in'
 COLLEGE_PRINCIPAL_EMAIL = 'principal@geckdr.ac.in'

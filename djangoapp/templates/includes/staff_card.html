@@ -1,0 +1,39 @@
+{% load static %}
+<div class="dept-staff-card is-clickable" tabindex="0" role="button" data-staff-open aria-label="View details of {{ file.Name }}">
+  {% if file.images %}
+    <img src="{{ file.images.url }}" alt="{{ file.Name }}">
+  {% else %}
+    <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="Faculty">
+  {% endif %}
+  <div class="meta">
+    <h3>{{ file.Name }}</h3>
+    <p>{{ file.Position }}{% if file.Qualification %} · {{ file.Qualification }}{% endif %}</p>
+    <span class="dept-staff-more">View details <i class="bi bi-arrow-right"></i></span>
+  </div>
+
+  <div class="dept-staff-detail" hidden>
+    {% if file.education_rows %}
+      <section>
+        <h4>Education</h4>
+        <table class="staff-edu">
+          <thead><tr><th>Degree</th><th>Subject</th><th>Institution</th><th>Year</th></tr></thead>
+          <tbody>
+            {% for row in file.education_rows %}
+              <tr>
+                <td>{{ row.degree }}</td>
+                <td>{{ row.subject|default:"—" }}</td>
+                <td>{{ row.institution|default:"—" }}</td>
+                <td>{{ row.year|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
+    {% if file.subjects_taught %}<section><h4>Subjects teaching</h4><p>{{ file.subjects_taught|linebreaksbr }}</p></section>{% endif %}
+    {% if file.journals %}<section><h4>Journals</h4><p>{{ file.journals|linebreaksbr }}</p></section>{% endif %}
+    {% if not file.education_rows and not file.subjects_taught and not file.journals %}
+      <p class="dept-staff-empty">Detailed profile has not been added yet.</p>
+    {% endif %}
+  </div>
+</div>

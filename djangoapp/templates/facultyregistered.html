@@ -1,0 +1,50 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'my_apps/css/auth-register.css' %}?v=2">
+
+<section
+  class="auth-reg-page"
+  style="--fr-bg: url('{% static 'my_apps/images/Gemini_Generated_Image.jpg' %}')"
+>
+  <div class="auth-reg-panel" style="max-width:560px;text-align:center;">
+    <header class="auth-reg-header" style="justify-content:center;">
+      <img src="{% static 'my_apps/images/geckadoor.jpg' %}" alt="GEC KDR logo">
+      <div>
+        <h1>Registration successful</h1>
+        <p>Welcome to GEC Kaadoor, {{ name }}</p>
+      </div>
+    </header>
+
+    <div style="margin:1.25rem 0;padding:1.25rem;border-radius:14px;background:#e8f6ef;border:1px solid #b7e4c7;">
+      <div style="color:#5c6b7a;font-size:0.85rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;">Your Faculty ID</div>
+      <div style="margin-top:0.35rem;font-family:'Libre Baskerville',Georgia,serif;font-size:1.4rem;font-weight:700;color:#15202b;">Issued after final approval</div>
+    </div>
+
+    <p style="color:#5c6b7a;margin:0 0 1rem;">
+      Your Faculty ID is generated once the HoD, Principal and Admin have all approved.
+      After that, sign in with your email
+      <strong style="color:#15202b;">{{ email }}</strong> and your password.
+    </p>
+
+    {% if status_message %}
+      <div style="margin:0 0 1.25rem;padding:0.85rem 1rem;border-radius:12px;background:#fff7e6;border:1px solid #f5d9a6;color:#7a5200;text-align:left;">
+        <strong>{{ status_message }}</strong><br>
+        <small>Approval order: HoD → Principal → Admin. You can sign in only after the final approval.</small>
+      </div>
+    {% endif %}
+
+    {% if steps %}
+      <div style="margin:0 0 1.25rem;padding:0.9rem 1rem;border-radius:12px;background:#f7f9f8;border:1px solid rgba(26,35,50,0.1);text-align:left;">
+        <div style="font-weight:700;font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;color:#5c6b7a;margin-bottom:0.6rem;">Approval status</div>
+        {% include 'includes/registration_steps.html' with steps=steps %}
+      </div>
+    {% endif %}
+
+    <div class="auth-reg-actions" style="justify-content:center;">
+      <a href="{% url 'faclogin' %}" class="auth-reg-submit" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Back to sign in</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

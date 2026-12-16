@@ -285,7 +285,7 @@
   font-weight: 600;
 }
 
-.admin-form-grid input,
+.admin-form-grid input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
 .admin-form-grid select,
 .admin-form-grid textarea {
   width: 100%;
@@ -295,7 +295,68 @@
   border-radius: 8px;
   font: inherit;
   background: #fff;
+  box-sizing: border-box;
 }
+
+.admin-form-grid input:focus,
+.admin-form-grid select:focus,
+.admin-form-grid textarea:focus {
+  outline: 2px solid rgba(23, 89, 59, 0.25);
+  border-color: var(--ad-accent);
+}
+
+/* Checkboxes / radios must keep their natural size (never stretch to 100%) */
+.admin-main input[type="checkbox"],
+.admin-main input[type="radio"] {
+  width: 1rem;
+  height: 1rem;
+  min-width: 1rem;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+  accent-color: var(--ad-accent);
+  cursor: pointer;
+}
+
+/* Tidy grid of checkbox choices */
+.admin-form-grid .check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--ad-line);
+  border-radius: 8px;
+  background: #fafcfb;
+}
+
+.admin-form-grid .check-grid label,
+.admin-form-grid label.check-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 500;
+  font-size: 0.88rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.admin-form-grid .form-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.admin-form-grid .file-note {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+  font-size: 0.88rem;
+}
+
+[hidden] { display: none !important; }
 
 .admin-form-grid textarea {
   height: auto;

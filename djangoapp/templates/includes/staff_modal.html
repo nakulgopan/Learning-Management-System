@@ -1,0 +1,56 @@
+<div class="staff-modal" id="staffModal" hidden>
+  <div class="staff-modal-backdrop" data-staff-close></div>
+  <div class="staff-modal-card" role="dialog" aria-modal="true" aria-labelledby="staffModalName">
+    <button type="button" class="staff-modal-close" data-staff-close aria-label="Close">&times;</button>
+    <div class="staff-modal-head">
+      <img id="staffModalImg" src="" alt="">
+      <div>
+        <h3 id="staffModalName"></h3>
+        <p id="staffModalRole"></p>
+      </div>
+    </div>
+    <div class="staff-modal-body" id="staffModalBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var modal = document.getElementById('staffModal');
+  if (!modal) return;
+  var img = document.getElementById('staffModalImg');
+  var nameEl = document.getElementById('staffModalName');
+  var roleEl = document.getElementById('staffModalRole');
+  var body = document.getElementById('staffModalBody');
+  var lastFocus = null;
+
+  function open(card) {
+    var photo = card.querySelector('img');
+    img.src = photo ? photo.src : '';
+    img.alt = nameEl.textContent = card.querySelector('h3').textContent;
+    roleEl.textContent = card.querySelector('.meta p').textContent;
+    body.innerHTML = card.querySelector('.dept-staff-detail').innerHTML;
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.staff-modal-close').focus();
+  }
+  function close() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+
+  document.querySelectorAll('[data-staff-open]').forEach(function (card) {
+    card.addEventListener('click', function () { open(card); });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(card); }
+    });
+  });
+  modal.querySelectorAll('[data-staff-close]').forEach(function (el) {
+    el.addEventListener('click', close);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
